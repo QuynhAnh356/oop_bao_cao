@@ -1,0 +1,53 @@
+\begin{titlepage}
+    % --- TẠO KHUNG VIỀN KÉP (căn theo lề trang bìa: left=2cm, right=2cm, top=2.5cm, bottom=2cm) ---
+    \begin{tikzpicture}[overlay,remember picture]
+        % Khung ngoài (nét đậm)
+        \draw [line width=3pt] ($ (current page.north west) + (2.0cm,-2.0cm) $)
+            rectangle ($ (current page.south east) + (-2.0cm,2.0cm) $);
+        % Khung trong (nét mảnh)
+        \draw [line width=0.5pt] ($ (current page.north west) + (2.15cm,-2.15cm) $)
+            rectangle ($ (current page.south east) + (-2.15cm,2.15cm) $);
+    \end{tikzpicture}
+
+    \centering
+    % --- TÊN TRƯỜNG & KHOA ---
+    {\fontsize{14pt}{20pt}\selectfont \textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}\par}
+    {\fontsize{14pt}{20pt}\selectfont \textbf{Khoa Toán – Tin}\par}
+
+    \vspace{0.3cm}
+
+    % --- LOGO ---
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.55\textwidth]{images/hust_logo.png}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.5\textwidth]{images/fami_logo.png}
+    \end{minipage}
+
+    \vspace{1.2cm}
+
+    % --- TIÊU ĐỀ BÁO CÁO ---
+    {\fontsize{24pt}{30pt}\selectfont \textbf{BÁO CÁO BÀI TẬP LỚN}\par}
+    \vspace{0.2cm}
+    {\fontsize{20pt}{26pt}\selectfont \textbf{HỌC PHẦN LẬP TRÌNH HƯỚNG ĐỐI TƯỢNG}\par}
+    \vspace{0.4cm}
+    {\fontsize{16pt}{22pt}\selectfont \textbf{ĐỀ TÀI: HỆ THỐNG QUẢN LÝ GIAO HÀNG}\par}
+
+    \vspace{1.2cm}
+
+    % --- BẢNG THÔNG TIN SINH VIÊN (canh giữa khối, nội dung căn trái) ---
+    \begin{tabular}{@{} l @{\hspace{0.8cm}} l @{}}
+        \textbf{Giảng viên hướng dẫn:} & T.S. \\
+        \textbf{Mã lớp:} & 169309 \\
+        \textbf{Nhóm thực hiện:} & Nhóm 28 \\
+        \textbf{Sinh viên thực hiện:} & Bùi Ngọc Trâm Anh -- 202418832 \\
+        & Dương Thị Quỳnh Anh -- 202418841 \\
+    \end{tabular}
+
+    \vspace{2cm}
+    % --- ĐỊA DANH & THỜI GIAN ---
+    {\fontsize{13pt}{18pt}\selectfont \textbf{Hà Nội, 12/2026}\par}
+\end{titlepage}
