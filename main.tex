@@ -179,6 +179,18 @@
 \thispagestyle{empty}
 \newpage
 
+{\let\oldnumberline\numberline
+\renewcommand{\numberline}{Hình~\oldnumberline}
+\listoffigures} 
+\thispagestyle{empty}
+\newpage
+	
+\newpage
+{\let\oldnumberline\numberline
+\renewcommand{\numberline}{Bảng~\oldnumberline}
+\listoftables}
+\thispagestyle{empty}
+\newpage
 
 \pagenumbering{arabic}
 \setcounter{chapter}{0}
@@ -186,8 +198,36 @@
 
 \input{sections/loicamon.tex}
 \input{sections/chuong1.tex}
-\input{sections/chuong2.tex}
-\input{sections/chuong3.tex}
+\input{sections/chuong2.1_tacnhan_quytrinh.tex}
+\input{sections/chuong2.2_mohinh.usecase.tex}
+\input{sections/chuong2.3_chitietusecase.tex}
+\input{sections/chuong2.4_lopthucthe.tex}
+\input{sections/chuong3.1_kientrucphantang.tex}
+\input{sections/chuong3.2_sodoloptongthe.tex}
+\input{sections/chuong3.3_bangquanhe.tex}
+\input{sections/chuong3.4_Sodotrangthaidonhang.tex}
+\input{sections/chuong3.5.1_3.5.2_sodotuantuA1A2.tex}
+\input{sections/chuong3.5.3_3.5.4_SodoB1,B4.tex}
+\input{sections/chuong3.6_thietkeluutruvaCSV.tex}
+\input{sections/chuong3.7_giaodien.tex}
+\input{sections/chuong4.1_strategy.tex}
+\input{sections/chuong4.2_Decorator.tex}
+\input{sections/chuong4.3_state.tex}
+\input{sections/chuong4.4_observervaShipperloadlistener.tex}
+\input{sections/chuong4.4_trackkingvaBilling.tex}
+\input{sections/chuong4.5_Repository.tex}
+\input{sections/chuong4.6_Danhgia.phantichmorong.tex}
+\input{sections/chuong5.1_donggoivakiemtradulieu.tex}
+\input{sections/chuong5.2_Truutuonghoa.tex}
+\input{sections/chuong5.3_Kethuavadahinh.tex}
+\input{sections/chuong5.4_SOLIDvaquyuocdatten.tex}
+\input{sections/chuong6.1_bang20vaphancapngoaile.tex}
+\input{sections/chuong6.2_dulieumau.tex}
+\input{sections/chuong6.3.2_kiemthuA.tex}
+\input{sections/chuong6.3.2_kiemthuB.tex}
+\input{sections/chuong6.4_release.tex}
+\input{sections/chuong6.5_kichbanchaydemo.tex}
+\input{sections/chuong7_Kluan.hanche.huongphattrien.tex}
 \input{sections/tailieuthamkhao.tex}
 
 \end{document}
