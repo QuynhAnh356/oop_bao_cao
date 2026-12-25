@@ -1,0 +1,33 @@
+\section{Thiết kế tầng lưu trữ (Repository và tệp CSV)}
+
+Giao diện gốc \texttt{IRepository\textless{}T, TId\textgreater{}} định nghĩa 5 thao tác chuẩn: \texttt{Save}, \texttt{GetById}, \texttt{GetAll}, \texttt{Exists} và \texttt{NextId}. Các giao diện chuyên biệt (\texttt{ITaskRepository}, \texttt{ITracking Repository}, \texttt{IPaymentRepository}, \texttt{IInvoiceRepository}) bổ sung truy vấn lọc bằng \emph{default interface method}, giúp tránh lặp mã giữa hai bản cài đặt \texttt{InMemory} và \texttt{Csv}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cấu trúc 7 tệp dữ liệu CSV của tầng lưu trữ}
+  \label{tab:csv_schema}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{|l|c|>{\raggedright\arraybackslash}p{0.28\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|}
+    \hline
+    \textbf{Tên tệp} & \textbf{Mã} & \textbf{Các cột dữ liệu (Header)} & \textbf{Kỹ thuật chuyển đổi và ghi chú} \\
+    \hline
+    \texttt{customers.csv} & \texttt{C} & \texttt{Id, Name, Phone, Email, Tier, Street, Ward, District, Province} & Làm phẳng đối tượng giá trị \texttt{Address} thành 4 cột \\
+    \hline
+    \texttt{shippers.csv} & \texttt{S} & \texttt{Id, Name, Phone, Email, HireDate, Status, VehicleType, Plate, MaxLoadKg, MaxActiveOrders, ActiveCount, CurrentLoadKg} & Khôi phục đa hình \texttt{Motorbike}/\texttt{Van} theo \texttt{VehicleType} và gọi \texttt{Shipper.Restore} \\
+    \hline
+    \texttt{orders.csv} & \texttt{ORD} & \texttt{Id, CustomerId, ReceiverName, ReceiverPhone, PickStreet\allowbreak{}..\allowbreak{}PickProvince, DelStreet\allowbreak{}..\allowbreak{}DelProvince, WeightKg, DeclaredValue, ServiceType, PaymentMethod, CodAmount, ShippingFee, Status, CreatedAt} & Phụ thuộc \texttt{I\allowbreak{}Customer\allowbreak{}Repository} để nạp \texttt{Sender}; truyền \texttt{decimal.\allowbreak{}MaxValue} khi dựng lại \texttt{Parcel} để không chặn dữ liệu lịch sử nếu cấu hình BR1 thay đổi \\
+    \hline
+    \texttt{tasks.csv} & \texttt{TSK} & \texttt{Id, OrderId, ShipperId, AssignedAt, ClosedAt, Commission, Attempts} & Danh sách \texttt{Attempts} mã hóa theo khuôn dạng số\textbar{}đạt\textbar{}lý do\textbar{}thời điểm nối bằng dấu chấm phẩy \\
+    \hline
+    \texttt{tracking.csv} & \texttt{TRK} & \texttt{Id, OrderId, Status, At, Note} & Dựng lại trực tiếp bằng hàm tạo \texttt{TrackingEvent} \\
+    \hline
+    \texttt{payments.csv} & \texttt{PAY} & \texttt{Id, OrderId, Amount, Method, Status, CollectedAt, SettledAt} & Khôi phục trạng thái thanh toán bằng \texttt{Payment.Restore} \\
+    \hline
+    \texttt{invoices.csv} & \texttt{INV} & \texttt{Id, OrderId, Subtotal, Vat, IssuedAt, IsReturnInvoice} & \texttt{IsReturnInvoice} lưu \texttt{"1"}/\texttt{"0"}; \texttt{Total} tự tính lại \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Tiện ích bảo đảm độ tin cậy khi thao tác tệp bằng các kỹ thuật sau: xử lý thoát ký tự dấu phẩy, ngoặc kép (\texttt{""}) và xuống dòng trong ô; chuẩn hóa chuyển đổi số và thời gian theo \texttt{CultureInfo.InvariantCulture} (\texttt{yyyy-MM-dd HH:mm:ss}); ghi dữ liệu ra tệp tạm \texttt{\textless{}path\textgreater{}.tmp} (UTF-8 không BOM) trước khi đổi tên ghi đè tệp chính nhằm tránh hỏng tệp đơn lẻ nếu phát sinh lỗi I/O; và bọc các lỗi phân tích dòng thành \texttt{DataAccessException} có kèm số dòng cụ thể.

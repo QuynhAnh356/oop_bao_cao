@@ -1,0 +1,273 @@
+\begingroup\raggedright\emergencystretch=3em
+\section{Chi tiết các lớp thực thể}
+
+\subsection{Address — Value Object địa chỉ bất biến}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed record Address} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}), cài đặt như Value Object bất biến, so sánh theo giá trị toàn bộ thành phần, chặn kế thừa (\texttt{sealed}).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Street} (\texttt{string}, get-only): Số nhà, tên đường; kiểm tra bắt buộc qua \texttt{Validator.\allowbreak{}Validate\allowbreak{}Required}.
+  \item \texttt{Ward} (\texttt{string}, get-only): Phường/xã; kiểm tra bắt buộc qua \texttt{Validator.\allowbreak{}Validate\allowbreak{}Required}.
+  \item \texttt{District} (\texttt{string}, get-only): Quận/huyện; kiểm tra bắt buộc qua \texttt{Validator.\allowbreak{}Validate\allowbreak{}Required}.
+  \item \texttt{Province} (\texttt{string}, get-only): Tỉnh/thành phố; kiểm tra bắt buộc qua \texttt{Validator.\allowbreak{}Validate\allowbreak{}Required}.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} Constructor áp dụng BR12 (4 thành phần không rỗng, ném \texttt{Validation\allowbreak{}Exception} và tự \texttt{Trim()}); \texttt{Is\allowbreak{}Same\allowbreak{}Province(Address other)} so sánh \texttt{Province} với \texttt{String\allowbreak{}Comparison.\allowbreak{}Ordinal\allowbreak{}Ignore\allowbreak{}Case} phục vụ phân biệt nội tỉnh/liên tỉnh (BR2); \texttt{To\allowbreak{}String()} định dạng \texttt{Street, Ward, District, Province}.
+\item \textbf{Liên kết \& lưu ý:} Dùng ở \texttt{Customer.\allowbreak{}Address}, \texttt{Order.\allowbreak{}Pickup\allowbreak{}Address}, \texttt{Order.\allowbreak{}Delivery\allowbreak{}Address}; khi \texttt{Csv\allowbreak{}Order\allowbreak{}Repository.\allowbreak{}From\allowbreak{}Row} nạp lại CSV vẫn gọi \texttt{new Address(...)} nên dữ liệu cũ bị thiếu trường sẽ gây lỗi đọc file.
+\end{itemize}
+
+\subsection{Customer — Khách hàng gửi hàng}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Customer : Person} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Tier} (\texttt{Customer\allowbreak{}Tier}, get-only): Hạng khách hàng (\texttt{Regular = 0}, \texttt{Vip = 1}) phục vụ giảm giá BR11.
+  \item \texttt{Address} (\texttt{Address}, get-only): Địa chỉ mặc định của khách; từ chối null qua \texttt{Argument\allowbreak{}Null\allowbreak{}Exception}.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} Kế thừa thông tin định danh (\texttt{Id}, \texttt{Name}, \texttt{Phone}, \texttt{Email}) và quy tắc BR12 từ \texttt{Person}; \texttt{Is\allowbreak{}Vip()} trả về \texttt{Tier == Customer\allowbreak{}Tier.\allowbreak{}Vip}.
+\item \textbf{Liên kết \& lưu ý:} Được lưu qua \texttt{ICustomer\allowbreak{}Repository} / \texttt{Csv\allowbreak{}Customer\allowbreak{}Repository} (tiền tố C); \texttt{Order.\allowbreak{}Sender} giữ tham chiếu \texttt{Customer} và dùng \texttt{Sender.\allowbreak{}Id} để kiểm soát quyền xem/hủy/trả tiền tại \texttt{Order\allowbreak{}Service}, \texttt{Billing\allowbreak{}Service}, \texttt{Tracking\allowbreak{}Service}.
+\end{itemize}
+
+\subsection{DeliveryAttempt — Lần giao hàng (hợp thành của DeliveryTask)}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Delivery\allowbreak{}Attempt} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}), bất biến sau khởi tạo (không có setter).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Attempt\allowbreak{}No} (\texttt{int}, get-only): Số thứ tự lần giao.
+  \item \texttt{Success} (\texttt{bool}, get-only): Kết quả giao (\texttt{true} thành công, \texttt{false} thất bại).
+  \item \texttt{Reason} (\texttt{Failure\allowbreak{}Reason}, get-only): Lý do thất bại; nếu \texttt{Success == true}, tự động chuẩn hóa về \texttt{Failure\allowbreak{}Reason.\allowbreak{}None}.
+  \item \texttt{At} (\texttt{Date\allowbreak{}Time}, get-only): Thời điểm ghi nhận lần giao.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} Thực thi BR8 trong constructor: nếu \texttt{!success \&\& reason == Failure\allowbreak{}Reason.\allowbreak{}None} ném \texttt{Validation\allowbreak{}Exception}.
+\item \textbf{Liên kết \& lưu ý:} Được tạo bên trong \texttt{Delivery\allowbreak{}Task.\allowbreak{}Add\allowbreak{}Attempt(...)} và tuần tự hóa trong \texttt{Csv\allowbreak{}Task\allowbreak{}Repository} theo định dạng \texttt{số|1 hoặc 0|lý do|thời điểm}, ngăn cách bởi \texttt{;}.
+\end{itemize}
+
+\subsection{DeliveryTask — Nhiệm vụ giao hàng}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Delivery\allowbreak{}Task} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}), giữ danh sách nội bộ \texttt{\_attempts} (\texttt{List<Delivery\allowbreak{}Attempt>}).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Id}, \texttt{Order\allowbreak{}Id}, \texttt{Shipper\allowbreak{}Id} (\texttt{string}, get-only): Mã nhiệm vụ (\texttt{TSK...}), mã đơn và mã shipper phụ trách (liên kết theo khóa ngoại để tránh tham chiếu vòng).
+  \item \texttt{Assigned\allowbreak{}At} (\texttt{Date\allowbreak{}Time}, get-only): Thời điểm phân công.
+  \item \texttt{Closed\allowbreak{}At} (\texttt{Date\allowbreak{}Time?}, private set): Thời điểm đóng nhiệm vụ (\texttt{null} khi còn mở).
+  \item \texttt{Commission} (\texttt{decimal}, private set): Hoa hồng của shipper khi giao thành công.
+  \item \texttt{Attempts} (\texttt{IRead\allowbreak{}Only\allowbreak{}List<Delivery\allowbreak{}Attempt>}): Chế độ đọc-chỉ ra \texttt{\_attempts}.
+  \item \texttt{Is\allowbreak{}Active} (\texttt{bool}): \texttt{Closed\allowbreak{}At is null}.
+  \item \texttt{Attempt\allowbreak{}Count} (\texttt{int}): \texttt{\_attempts.\allowbreak{}Count}.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} \texttt{Add\allowbreak{}Attempt(bool success, Failure\allowbreak{}Reason reason, Date\allowbreak{}Time at, int max\allowbreak{}Attempts = 3)} áp dụng BR8 (đủ \texttt{max\allowbreak{}Attempts} ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}); \texttt{Record\allowbreak{}Commission(decimal amount)} áp dụng BR10 (âm ném \texttt{Validation\allowbreak{}Exception}); \texttt{Close(Date\allowbreak{}Time at)} đóng idempotent (\texttt{Closed\allowbreak{}At ??= at}); \texttt{Restore(...)} dựng lại bản ghi từ lưu trữ.
+\item \textbf{Liên kết \& lưu ý:} Đóng qua \texttt{Shipper\allowbreak{}Load\allowbreak{}Listener} khi đơn chuyển sang Delivered, Returned, hoặc Cancelled.
+\end{itemize}
+
+\subsection{Dispatcher — Điều phối viên}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Dispatcher : Employee} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}).
+\item \textbf{Thuộc tính:} Kế thừa toàn bộ thuộc tính từ \texttt{Employee} và \texttt{Person} (\texttt{Id}, \texttt{Name}, \texttt{Phone}, \texttt{Email}, \texttt{Hire\allowbreak{}Date}); không bổ sung thuộc tính riêng.
+\item \textbf{Hành vi \& ràng buộc:} Constructor chuyển tiếp trực tiếp tới \texttt{base(id, name, phone, email, hire\allowbreak{}Date)}.
+\item \textbf{Liên kết \& lưu ý:} Tách riêng khỏi \texttt{Shipper} vì quyền hạn khác nhau (phân công B1, thống kê B5, đối soát tiền); trong code hiện tại chưa có repository hay luồng đăng nhập riêng.
+\end{itemize}
+
+\subsection{Employee — Nhân viên công ty (lớp trừu tượng)}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public abstract class Employee : Person} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Hire\allowbreak{}Date} (\texttt{Date\allowbreak{}Time}, get-only): Ngày vào làm việc.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} Constructor \texttt{protected} gọi \texttt{base(id, name, phone, email)} (áp dụng BR12 cho SĐT và định danh); không có logic nghiệp vụ riêng.
+\item \textbf{Liên kết \& lưu ý:} Là lớp cơ sở chung cho \texttt{Dispatcher} và \texttt{Shipper}.
+\end{itemize}
+
+\subsection{Invoice — Hóa đơn tài chính bất biến}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Invoice} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}), hoàn toàn bất biến (không setter, không phương thức đổi trạng thái).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Id} (\texttt{string}, get-only): Mã hóa đơn (\texttt{INV...}).
+  \item \texttt{Order\allowbreak{}Id} (\texttt{string}, get-only): Mã đơn hàng liên quan.
+  \item \texttt{Subtotal} (\texttt{decimal}, get-only): Tiền hàng/cước chưa VAT (cước giao hoặc phí hoàn 50\% theo BR9).
+  \item \texttt{Vat} (\texttt{decimal}, get-only): Tiền thuế VAT.
+  \item \texttt{Total} (\texttt{decimal}, get-only): Tổng thanh toán, tính sẵn là \texttt{Subtotal + Vat}.
+  \item \texttt{Issued\allowbreak{}At} (\texttt{Date\allowbreak{}Time}, get-only): Thời điểm xuất hóa đơn.
+  \item \texttt{Is\allowbreak{}Return\allowbreak{}Invoice} (\texttt{bool}, get-only): Đánh dấu hóa đơn phí hoàn hàng.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} Khởi tạo toàn bộ qua constructor; \texttt{Billing\allowbreak{}Service.\allowbreak{}Issue\allowbreak{}Invoice} chỉ xuất khi đơn Delivered hoặc Returned và trả về hóa đơn cũ nếu đã tồn tại.
+\item \textbf{Liên kết \& lưu ý:} Lưu qua \texttt{IInvoice\allowbreak{}Repository} / \texttt{Csv\allowbreak{}Invoice\allowbreak{}Repository}.
+\end{itemize}
+
+\subsection{Motorbike — Phương tiện xe máy}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Motorbike : Vehicle} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models.\allowbreak{}Vehicles}).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{\_max\allowbreak{}Load\allowbreak{}Kg} (\texttt{decimal}, private readonly): Tải trọng tối đa của xe, mặc định \texttt{30m} kg.
+  \item \texttt{Max\allowbreak{}Load\allowbreak{}Kg} (\texttt{decimal}, override get-only): Trả về \texttt{\_max\allowbreak{}Load\allowbreak{}Kg}.
+  \item \texttt{Type\allowbreak{}Name} (\texttt{string}, override get-only): Hằng chuỗi \texttt{"Motorbike"}.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} Kế thừa \texttt{Plate} và \texttt{Can\allowbreak{}Carry(decimal total\allowbreak{}Kg)} từ \texttt{Vehicle}.
+\item \textbf{Liên kết \& lưu ý:} Dùng ở \texttt{Data\allowbreak{}Seeder} (S001, S003) và \texttt{Csv\allowbreak{}Shipper\allowbreak{}Repository} (khôi phục theo \texttt{cfg.\allowbreak{}Motorbike\allowbreak{}Max\allowbreak{}Kg} từ \texttt{App\allowbreak{}Config}).
+\end{itemize}
+
+\subsection{Order — Thực thể gốc (Aggregate Root) đơn hàng}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Order} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}), giữ trường nội bộ \texttt{\_state} (\texttt{IOrder\allowbreak{}State}, mặc định \texttt{Order\allowbreak{}State\allowbreak{}Factory.\allowbreak{}For(Order\allowbreak{}Status.\allowbreak{}Created)}).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Id} (\texttt{string}, get-only): Mã đơn (\texttt{ORD...}), bắt buộc qua \texttt{Validator.\allowbreak{}Validate\allowbreak{}Required}.
+  \item \texttt{Sender} (\texttt{Customer}, get-only): Khách gửi, không được null.
+  \item \texttt{Receiver\allowbreak{}Name}, \texttt{Receiver\allowbreak{}Phone} (\texttt{string}, get-only): Tên và SĐT người nhận (không tách lớp riêng; \texttt{Receiver\allowbreak{}Phone} qua \texttt{Validator.\allowbreak{}Validate\allowbreak{}Phone} — BR12).
+  \item \texttt{Pickup\allowbreak{}Address}, \texttt{Delivery\allowbreak{}Address} (\texttt{Address}, get-only): Địa chỉ lấy và giao hàng.
+  \item \texttt{Parcel} (\texttt{Parcel}, get-only): Kiện hàng (hợp thành).
+  \item \texttt{Service\allowbreak{}Type} (\texttt{Service\allowbreak{}Type}, get-only): Standard, Express, SameDay.
+  \item \texttt{Payment\allowbreak{}Method} (\texttt{Payment\allowbreak{}Method}, get-only): Prepaid, Cod.
+  \item \texttt{Cod\allowbreak{}Amount} (\texttt{decimal}, get-only): Số tiền thu hộ COD.
+  \item \texttt{Shipping\allowbreak{}Fee} (\texttt{decimal}, private set): Cước phí đã tính.
+  \item \texttt{Created\allowbreak{}At} (\texttt{Date\allowbreak{}Time}, get-only): Thời điểm tạo đơn.
+  \item \texttt{Status} (\texttt{Order\allowbreak{}Status}, computed): \texttt{\_state.\allowbreak{}Status}.
+  \item \texttt{Is\allowbreak{}Cod} (\texttt{bool}, computed): \texttt{Payment\allowbreak{}Method == Payment\allowbreak{}Method.\allowbreak{}Cod}.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} Constructor kiểm tra COD (\texttt{>= 0}, \texttt{Cod} bắt buộc \texttt{> 0}, \texttt{Prepaid} bắt buộc \texttt{== 0}); \texttt{Is\allowbreak{}Same\allowbreak{}Province()} ủy quyền cho \texttt{Pickup\allowbreak{}Address.\allowbreak{}Is\allowbreak{}Same\allowbreak{}Province(Delivery\allowbreak{}Address)} (BR2); \texttt{Set\allowbreak{}Shipping\allowbreak{}Fee(decimal fee)} chỉ cho phép khi \texttt{fee >= 0} và \texttt{Status == Order\allowbreak{}Status.\allowbreak{}Created}; 10 hàm chuyển trạng thái (\texttt{Assign}, \texttt{Cancel}, \texttt{Pick\allowbreak{}Up}, \texttt{Start\allowbreak{}Transit}, \texttt{Out\allowbreak{}For\allowbreak{}Delivery}, \texttt{Complete}, \texttt{Fail}, \texttt{Redeliver}, \texttt{Start\allowbreak{}Return}, \texttt{Finish\allowbreak{}Return}) ủy quyền cho \texttt{\_state} (BR5, BR6); internal \texttt{Transition\allowbreak{}To} và \texttt{Restore(...)} phục vụ State và CSV.
+\item \textbf{Liên kết \& lưu ý:} Không tự phát sự kiện Observer (phát qua \texttt{Order\allowbreak{}Status\allowbreak{}Publisher} ở tầng Service); \texttt{Csv\allowbreak{}Order\allowbreak{}Repository} tra cứu \texttt{Sender} qua \texttt{\_customers.\allowbreak{}Get\allowbreak{}By\allowbreak{}Id(r[1])}.
+\end{itemize}
+
+\subsection{Parcel — Kiện hàng}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Parcel} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}), bất biến sau khởi tạo (không có setter công khai).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Default\allowbreak{}Max\allowbreak{}Weight\allowbreak{}Kg} (\texttt{const decimal = 50m}), \texttt{Default\allowbreak{}Insurance\allowbreak{}Threshold} (\texttt{const decimal = 5\_000\_000m}), \texttt{Default\allowbreak{}Bulky\allowbreak{}Threshold\allowbreak{}Kg} (\texttt{const decimal = 30m}).
+  \item \texttt{Weight\allowbreak{}Kg} (\texttt{decimal}, get-only): Khối lượng kiện (kg).
+  \item \texttt{Declared\allowbreak{}Value} (\texttt{decimal}, get-only): Giá trị khai báo (đ).
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} Constructor kiểm tra BR1 (\texttt{0 < weight\allowbreak{}Kg <= max\allowbreak{}Weight\allowbreak{}Kg}) và \texttt{declared\allowbreak{}Value >= 0}; \texttt{Needs\allowbreak{}Insurance(threshold)} áp dụng BR4 (\texttt{Declared\allowbreak{}Value > threshold}); \texttt{Is\allowbreak{}Bulky(threshold\allowbreak{}Kg)} kiểm tra kiện nặng/cồng kềnh.
+\item \textbf{Liên kết \& lưu ý:} \texttt{Csv\allowbreak{}Order\allowbreak{}Repository.\allowbreak{}From\allowbreak{}Row} truyền \texttt{decimal.\allowbreak{}Max\allowbreak{}Value} làm \texttt{max\allowbreak{}Weight\allowbreak{}Kg} để không từ chối đơn cũ khi nạp lại.
+\end{itemize}
+
+\subsection{Payment — Khoản thanh toán / thu COD}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Payment} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Id} (\texttt{string}, get-only): Mã thanh toán (\texttt{PAY...}).
+  \item \texttt{Order\allowbreak{}Id} (\texttt{string}, get-only): Mã đơn hàng.
+  \item \texttt{Amount} (\texttt{decimal}, get-only): Số tiền (\texttt{>= 0}).
+  \item \texttt{Method} (\texttt{Payment\allowbreak{}Method}, get-only): Prepaid hoặc Cod.
+  \item \texttt{Status} (\texttt{Payment\allowbreak{}Status}, private set): Khởi tạo Pending, chuyển Collected rồi Settled.
+  \item \texttt{Collected\allowbreak{}At} (\texttt{Date\allowbreak{}Time?}, private set): Thời điểm thu tiền.
+  \item \texttt{Settled\allowbreak{}At} (\texttt{Date\allowbreak{}Time?}, private set): Thời điểm đối soát.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} \texttt{Mark\allowbreak{}Collected(Date\allowbreak{}Time at)} chỉ hợp lệ khi Pending; \texttt{Mark\allowbreak{}Settled(Date\allowbreak{}Time at)} chỉ hợp lệ khi Collected (ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} nếu sai vòng đời); \texttt{Restore(...)} khôi phục từ CSV.
+\item \textbf{Liên kết \& lưu ý:} Tách khỏi \texttt{Order} vì vòng đời tài chính độc lập với vòng đời giao hàng.
+\end{itemize}
+
+\subsection{Person — Lớp cơ sở người dùng hệ thống}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public abstract class Person} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}), không thể khởi tạo trực tiếp.
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Id} (\texttt{string}, get-only): Mã định danh; kiểm tra qua \texttt{Validator.\allowbreak{}Validate\allowbreak{}Required}.
+  \item \texttt{Name} (\texttt{string}, get-only): Họ tên; kiểm tra qua \texttt{Validator.\allowbreak{}Validate\allowbreak{}Required}.
+  \item \texttt{Phone} (\texttt{string}, get-only): Số điện thoại; kiểm tra qua \texttt{Validator.\allowbreak{}Validate\allowbreak{}Phone} (BR12).
+  \item \texttt{Email} (\texttt{string}, get-only): Email; chuẩn hóa \texttt{(email ?? string.\allowbreak{}Empty).\allowbreak{}Trim()}.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} Constructor \texttt{protected}; ghi đè \texttt{To\allowbreak{}String()} trả về \texttt{\$"\{Id\} - \{Name\}"}.
+\item \textbf{Liên kết \& lưu ý:} Lớp cha của \texttt{Customer} và \texttt{Employee}.
+\end{itemize}
+
+\subsection{Shipper — Nhân viên giao hàng}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Shipper : Employee} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Default\allowbreak{}Max\allowbreak{}Active\allowbreak{}Orders} (\texttt{const int = 15}).
+  \item \texttt{Vehicle} (\texttt{Vehicle}, get-only): Phương tiện gắn với shipper (kết tập — xe tồn tại độc lập).
+  \item \texttt{Status} (\texttt{Shipper\allowbreak{}Status}, get-only): Active hoặc OffDuty.
+  \item \texttt{Max\allowbreak{}Active\allowbreak{}Orders} (\texttt{int}, get-only): Số đơn tối đa được nhận đồng thời.
+  \item \texttt{Active\allowbreak{}Count} (\texttt{int}, private set): Số đơn đang giao hiện tại.
+  \item \texttt{Current\allowbreak{}Load\allowbreak{}Kg} (\texttt{decimal}, private set): Tổng khối lượng kiện đang mang.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} \texttt{Can\allowbreak{}Take(Parcel)} và \texttt{Ensure\allowbreak{}Can\allowbreak{}Take(Parcel)} thực thi BR7 (kiểm tra trạng thái Active, \texttt{Active\allowbreak{}Count < Max\allowbreak{}Active\allowbreak{}Orders}, \texttt{Vehicle.\allowbreak{}Can\allowbreak{}Carry(Current\allowbreak{}Load\allowbreak{}Kg + parcel.\allowbreak{}Weight\allowbreak{}Kg)}); \texttt{Take\allowbreak{}Load(Parcel)} kiểm tra trước rồi tăng tải/số đơn; \texttt{Release\allowbreak{}Load(Parcel)} giảm tải/số đơn và chặn dưới ở 0; \texttt{Restore(...)} khôi phục từ CSV.
+\item \textbf{Liên kết \& lưu ý:} Được giải phóng tải tự động qua \texttt{Shipper\allowbreak{}Load\allowbreak{}Listener} khi đơn kết thúc.
+\end{itemize}
+
+\subsection{TrackingEvent — Sự kiện hành trình đơn hàng}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Tracking\allowbreak{}Event} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models}), bất biến sau khởi tạo.
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Id} (\texttt{string}, get-only): Mã sự kiện (\texttt{TRK...}).
+  \item \texttt{Order\allowbreak{}Id} (\texttt{string}, get-only): Mã đơn hàng.
+  \item \texttt{Status} (\texttt{Order\allowbreak{}Status}, get-only): Trạng thái đơn tại thời điểm ghi nhận.
+  \item \texttt{At} (\texttt{Date\allowbreak{}Time}, get-only): Thời điểm xảy ra sự kiện.
+  \item \texttt{Note} (\texttt{string}, get-only): Ghi chú diễn giải.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} Chuẩn hóa \texttt{Note = note ?? string.\allowbreak{}Empty} trong constructor; không có setter.
+\item \textbf{Liên kết \& lưu ý:} Ghi bởi \texttt{Tracking\allowbreak{}Logger} (Observer) và truy vấn theo thời gian bởi \texttt{Tracking\allowbreak{}Service} (A4).
+\end{itemize}
+
+\subsection{Van — Phương tiện xe tải nhỏ}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public sealed class Van : Vehicle} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models.\allowbreak{}Vehicles}).
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{\_max\allowbreak{}Load\allowbreak{}Kg} (\texttt{decimal}, private readonly): Tải trọng tối đa, mặc định \texttt{500m} kg.
+  \item \texttt{Max\allowbreak{}Load\allowbreak{}Kg} (\texttt{decimal}, override get-only): Trả về \texttt{\_max\allowbreak{}Load\allowbreak{}Kg}.
+  \item \texttt{Type\allowbreak{}Name} (\texttt{string}, override get-only): Hằng chuỗi \texttt{"Van"}.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} Kế thừa \texttt{Plate} và \texttt{Can\allowbreak{}Carry(decimal total\allowbreak{}Kg)} từ \texttt{Vehicle}.
+\item \textbf{Liên kết \& lưu ý:} Dùng cho shipper tải nặng (như S002 trong \texttt{Data\allowbreak{}Seeder}, cấu hình qua \texttt{App\allowbreak{}Config.\allowbreak{}Van\allowbreak{}Max\allowbreak{}Kg}).
+\end{itemize}
+
+\subsection{Vehicle — Phương tiện vận chuyển (lớp trừu tượng)}
+\begin{itemize}
+\item \textbf{Khai báo \& thiết kế:} \texttt{public abstract class Vehicle} (namespace \texttt{Delivery\allowbreak{}Management.\allowbreak{}App.\allowbreak{}Models.\allowbreak{}Vehicles}), hỗ trợ đa hình theo OCP/LSP.
+\item \textbf{Thuộc tính:}
+  \begin{itemize}
+  \item \texttt{Plate} (\texttt{string}, get-only): Biển số xe, bắt buộc không rỗng/whitespace và tự \texttt{Trim()}.
+  \item \texttt{Max\allowbreak{}Load\allowbreak{}Kg} (\texttt{abstract decimal}, get-only): Tải trọng tối đa (kg).
+  \item \texttt{Type\allowbreak{}Name} (\texttt{abstract string}, get-only): Tên loại xe phục vụ hiển thị và lưu CSV.
+  \end{itemize}
+\item \textbf{Hành vi \& ràng buộc:} \texttt{virtual bool Can\allowbreak{}Carry(decimal total\allowbreak{}Kg)} kiểm tra \texttt{total\allowbreak{}Kg > 0 \&\& total\allowbreak{}Kg <= Max\allowbreak{}Load\allowbreak{}Kg} (BR7).
+\item \textbf{Liên kết \& lưu ý:} Lớp cơ sở của \texttt{Motorbike} và \texttt{Van}.
+\end{itemize}
+\par\endgroup
+
+\section{Đặc tả quy tắc nghiệp vụ và cài đặt}
+
+Nhóm đặc tả 12 quy tắc nghiệp vụ. Mỗi quy tắc được cài trực tiếp vào phương thức của lớp chịu trách nhiệm, không đặt ở tầng giao diện.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{1.2cm}|>{\RaggedRight\arraybackslash}p{6.6cm}|>{\RaggedRight\arraybackslash}p{5.6cm}|}
+\caption{Danh sách quy tắc nghiệp vụ}\label{tab:br}\\
+\hline
+\textbf{Mã} & \textbf{Nội dung quy tắc} & \textbf{Nơi cài đặt} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mã} & \textbf{Nội dung quy tắc} & \textbf{Nơi cài đặt} \\
+\hline
+\endhead
+BR1 & Khối lượng kiện trong khoảng (0, 50] kg & \texttt{Parcel} (constructor) \\
+\hline
+BR2 & Cước = (giá nền + phụ thu bậc khối lượng) × hệ số vùng; liên tỉnh ×1,5 & \texttt{Weight\allowbreak{}Based\allowbreak{}Fee.\allowbreak{}Calculate} \\
+\hline
+BR3 & Phụ phí COD 1\% tiền thu hộ, tối thiểu 5.000 đ & \texttt{Cod\allowbreak{}Surcharge} \\
+\hline
+BR4 & Khai báo trên 5 triệu: bảo hiểm 0,5\% giá trị khai báo & \texttt{Insurance\allowbreak{}Surcharge}, \texttt{Parcel.\allowbreak{}Needs\allowbreak{}Insurance} \\
+\hline
+BR5 & Chỉ hủy khi đơn ở Created hoặc Assigned & \texttt{Created\allowbreak{}State.\allowbreak{}Cancel}, \texttt{Assigned\allowbreak{}State.\allowbreak{}Cancel} \\
+\hline
+BR6 & Không nhảy cóc trạng thái & \texttt{Base\allowbreak{}Order\allowbreak{}State} và các lớp trạng thái \\
+\hline
+BR7 & Tổng tải không vượt tải xe, tối đa 15 đơn, shipper đang làm việc & \texttt{Shipper.\allowbreak{}Get\allowbreak{}Reject\allowbreak{}Reason}, \texttt{Vehicle.\allowbreak{}Can\allowbreak{}Carry} \\
+\hline
+BR8 & Tối đa 3 lần giao; thất bại phải có lý do & \texttt{Delivery\allowbreak{}Task.\allowbreak{}Add\allowbreak{}Attempt}, \texttt{Delivery\allowbreak{}Attempt} \\
+\hline
+BR9 & Phí hoàn bằng 50\% cước & \texttt{Fee\allowbreak{}Service.\allowbreak{}Return\allowbreak{}Fee}, \texttt{Billing\allowbreak{}Service.\allowbreak{}Issue\allowbreak{}Invoice} \\
+\hline
+BR10 & Shipper nhận hoa hồng 70\% cước & \texttt{Report\allowbreak{}Service.\allowbreak{}Commission} \\
+\hline
+BR11 & Khách VIP giảm 10\% trên tổng cước & \texttt{Vip\allowbreak{}Discount} \\
+\hline
+BR12 & SĐT 10 số bắt đầu bằng 0; tên, địa chỉ không rỗng & \texttt{Validator}, \texttt{Address}, \texttt{Order} \\
+\hline
+\end{longtable}}

@@ -5,7 +5,7 @@
 Sơ đồ tuần tự của ca sử dụng \textbf{A1} mô tả trình tự tương tác theo thời gian giữa tác nhân Khách hàng và các đối tượng thuộc tầng giao diện, tầng dịch vụ, tầng lưu trữ và cơ chế quan sát sự kiện trong quá trình khởi tạo một vận đơn mới:
 
 \begin{enumerate}
-  \item \textbf{Tiếp nhận yêu cầu:} Khách hàng chọn chức năng tạo đơn trên \texttt{Customer\allowbreak{}Console} và nhập đầy đủ các thông tin cần thiết. Lớp giao diện đóng gói dữ liệu vào đối tượng \texttt{Create\allowbreak{}Order\allowbreak{}Request} và gọi phương thức \texttt{Order\allowbreak{}Service.\allowbreak{}Create\allowbreak{}Order(request)}.
+  \item \textbf{Tiếp nhận yêu cầu:} Khách hàng chọn chức năng tạo đơn trên \texttt{Customer\allowbreak{}Console} và nhập đầy đủ các thông tin cần thiết. Lớp giao diện đóng gói dữ liệu vào đối tượng \texttt{Create\allowbreak{}Order\allowbreak{}Request} và gọi phương thức \texttt{Order\allowbreak{}Service.\allowbreak{}Create\allowbreak{}Order \\(request)}.
 
   \item \textbf{Kiểm tra hợp lệ và khởi tạo đối tượng:} \texttt{Order\allowbreak{}Service} thực hiện kiểm tra tính đúng đắn của các trường dữ liệu đầu vào (số điện thoại, địa chỉ, khối lượng kiện hàng theo quy tắc BR1 và BR12), sinh mã vận đơn mới dạng \texttt{ORDxxxx} qua \texttt{Id\allowbreak{}Generator} và khởi tạo thực thể Order ở trạng thái khởi tạo (Created).
 
@@ -13,7 +13,7 @@ Sơ đồ tuần tự của ca sử dụng \textbf{A1} mô tả trình tự tư�
 
   \item \textbf{Lưu trữ và phát sự kiện:} \texttt{Order\allowbreak{}Service} gọi \texttt{IOrder\allowbreak{}Repository.\allowbreak{}Save(order)} để lưu đơn hàng xuống kho dữ liệu, đồng thời kích hoạt \texttt{Order\allowbreak{}Status\allowbreak{}Publisher.\allowbreak{}Publish(order, null, \enquote{Đơn hàng được tạo})}.
 
-  \item \textbf{Ghi nhận hành trình khởi tạo:} \texttt{Order\allowbreak{}Status\allowbreak{}Publisher} thông báo đồng bộ tới \texttt{Tracking\allowbreak{}Logger.\allowbreak{}On\allowbreak{}Status\allowbreak{}Changed(event)}, đối tượng này khởi tạo bản ghi \texttt{Tracking\allowbreak{}Event} đầu tiên và lưu vào \texttt{ITracking\allowbreak{}Repository}. Cuối cùng, thông tin đơn hàng hoàn chỉnh được trả về \texttt{Customer\allowbreak{}Console} để hiển thị cho khách hàng.
+  \item \textbf{Ghi nhận hành trình khởi tạo:} \texttt{Order\allowbreak{}Status\allowbreak{}Publisher} thông báo đồng bộ tới \texttt{Tracking\allowbreak{}Logger.\allowbreak{}On\allowbreak{}Status\allowbreak{}Changed(event)}, đối tượng này khởi tạo bản ghi \\\texttt{Tracking\allowbreak{}Event} đầu tiên và lưu vào \texttt{ITracking\allowbreak{}Repository}. Cuối cùng, thông tin đơn hàng hoàn chỉnh được trả về \texttt{Customer\allowbreak{}Console} để hiển thị cho khách hàng.
 \end{enumerate}
 
 \begin{center}
@@ -38,14 +38,14 @@ Sơ đồ hoạt động mô tả luồng rẽ nhánh thuật toán bên trong p
 
   \item \textbf{Kiểm tra điều kiện bọc chiết khấu khách hàng VIP (C3):} Nếu người gửi thuộc hạng khách hàng thân thiết (\texttt{Customer\allowbreak{}Tier.\allowbreak{}Vip}), hệ thống bọc lớp trang trí \texttt{Vip\allowbreak{}Discount} \textbf{ở vị trí ngoài cùng} để giảm 10\% trên tổng cước phí bao gồm cả các khoản phụ phí (quy tắc BR11).
 
-  \item \textbf{Tính toán và làm tròn kết quả:} Cuối cùng, hệ thống gọi phương thức \texttt{Calculate(order)} xuyên qua các lớp bọc từ ngoài vào trong, thực hiện làm tròn đến hàng đơn vị đồng (\texttt{Midpoint\allowbreak{}Rounding.\allowbreak{}Away\allowbreak{}From\allowbreak{}Zero}) và trả về mức cước cuối cùng.
+  \item \textbf{Tính toán và làm tròn kết quả:} Cuối cùng, hệ thống gọi phương thức \texttt{Calculate \\(order)} xuyên qua các lớp bọc từ ngoài vào trong, thực hiện làm tròn đến hàng đơn vị đồng (\texttt{Midpoint\allowbreak{}Rounding.\allowbreak{}Away\allowbreak{}From\allowbreak{}Zero}) và trả về mức cước cuối cùng.
 \end{enumerate}
 
 \begin{center}
  \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{images/A2.drawio.png}
-    \caption{Sơ đồ ....... sử dụng A2}
+    \caption{Sơ đồ hoạt động Use case A2}
     \label{fig:A2.drawio.png}
     \end{figure}
 \end{center}

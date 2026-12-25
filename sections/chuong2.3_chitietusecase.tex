@@ -167,3 +167,167 @@ Ca sử dụng bao quát toàn bộ vòng đời xử lý tài chính của đơ
 \hline
 \end{longtable}}
 
+\subsection{Use case B1: Phân công đơn}
+
+Ca sử dụng cho phép điều phối viên giao một đơn đang chờ cho một shipper đủ năng lực, đồng thời lập phiếu nhiệm vụ để theo dõi việc giao. Đặc tả chi tiết được trình bày trong Bảng~\ref{tab:ucb1}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{3.0cm}|>{\RaggedRight\arraybackslash}p{11.1cm}|}
+\caption{Đặc tả chi tiết Use case B1 -- Phân công đơn cho shipper}\label{tab:ucb1}\\
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endhead
+\textbf{Mã / Tên Use case} & B1 – Phân công đơn cho shipper \\
+\hline
+\textbf{Tác nhân} & Điều phối viên (\texttt{Dispatcher\allowbreak{}Console}) \\
+\hline
+\textbf{Tiền điều kiện} & Đơn hàng tồn tại và đang ở trạng thái Created. \newline Shipper tồn tại, đang làm việc (Active) và còn khả năng nhận thêm đơn. \\
+\hline
+\textbf{Luồng sự kiện chính} & 1. Điều phối viên xem đơn chờ (\texttt{Get\allowbreak{}Pending\allowbreak{}Orders}, sắp theo thời điểm tạo) và danh sách shipper (\texttt{Get\allowbreak{}Shippers}) kèm loại xe, số đơn và tải đang mang. \newline 2. Điều phối viên nhập mã đơn và mã shipper. \newline 3. \texttt{Dispatch\allowbreak{}Service.\allowbreak{}Assign} tải Order và Shipper từ kho dữ liệu. \newline 4. Gọi \texttt{shipper.\allowbreak{}Ensure\allowbreak{}Can\allowbreak{}Take(order.\allowbreak{}Parcel)} để kiểm tra trạng thái làm việc, số đơn và tải trọng trước khi thay đổi bất kỳ dữ liệu nào. \newline 5. Gọi \texttt{order.\allowbreak{}Assign()}: \texttt{Created\allowbreak{}State} chuyển đơn sang Assigned. \newline 6. Gọi \texttt{shipper.\allowbreak{}Take\allowbreak{}Load(order.\allowbreak{}Parcel)}: tăng \texttt{Active\allowbreak{}Count} và \texttt{Current\allowbreak{}Load\allowbreak{}Kg}. \newline 7. Tạo \texttt{Delivery\allowbreak{}Task} mã \texttt{TSKxxxx} gắn mã đơn, mã shipper và thời điểm phân công. \newline 8. Lưu lần lượt nhiệm vụ, shipper, đơn hàng. \newline 9. Phát sự kiện \textquotedblleft{}Đã phân công cho shipper \ldots\textquotedblright{} để \texttt{Tracking\allowbreak{}Logger} ghi mốc hành trình; hiển thị mã nhiệm vụ. \\
+\hline
+\textbf{Luồng thay thế / Ngoại lệ} & • \textbf{Lỗi định danh:} Mã đơn hoặc mã shipper không tồn tại: ném \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}. \newline • \textbf{Shipper đang nghỉ:} Ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} (BR7). \newline • \textbf{Vượt số đơn:} Shipper đã giữ đủ 15 đơn: ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} (BR7). \newline • \textbf{Vượt tải trọng:} Tải đang mang cộng khối lượng kiện vượt tải xe: ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}, gợi ý đổi shipper hoặc xe (BR7). \newline • \textbf{Sai trạng thái đơn:} Đơn không ở trạng thái Created: \texttt{order.\allowbreak{}Assign()} bị từ chối, ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} (BR6). Tải shipper giữ nguyên. \newline • \textbf{Hiển thị tại giao diện:} \texttt{Console\allowbreak{}Io.\allowbreak{}Try} bắt lỗi, in thông báo và quay về menu. \\
+\hline
+\textbf{Hậu điều kiện} & Đơn ở trạng thái Assigned; shipper tăng một đơn và thêm khối lượng kiện; có một \texttt{Delivery\allowbreak{}Task} đang mở và một \texttt{Tracking\allowbreak{}Event} mới. \newline Nếu có ngoại lệ ở bước kiểm tra, dữ liệu không thay đổi. \\
+\hline
+\textbf{Hàm điều khiển} & \ttfamily DispatchService.\allowbreak{}Assign(string orderId, string shipperId); GetPendingOrders(); GetShippers() \\
+\hline
+\textbf{Quy tắc nghiệp vụ} & BR6, BR7 \\
+\hline
+\end{longtable}}
+
+\subsection{Use case B2: Lấy hàng và bắt đầu giao}
+
+Ca sử dụng cho phép shipper xác nhận đã lấy kiện hàng, sau đó cập nhật các chặng vận chuyển và đi giao để khách theo dõi được. Đặc tả chi tiết được trình bày trong Bảng~\ref{tab:ucb2}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{3.0cm}|>{\RaggedRight\arraybackslash}p{11.1cm}|}
+\caption{Đặc tả chi tiết Use case B2 -- Lấy hàng và cập nhật chặng giao}\label{tab:ucb2}\\
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endhead
+\textbf{Mã / Tên Use case} & B2 – Lấy hàng và cập nhật chặng giao \\
+\hline
+\textbf{Tác nhân} & Shipper (\texttt{Shipper\allowbreak{}Console}) \\
+\hline
+\textbf{Tiền điều kiện} & Shipper đã đăng nhập bằng mã hợp lệ (\texttt{Delivery\allowbreak{}Service.\allowbreak{}Get\allowbreak{}Shipper}). \newline Nhiệm vụ giao đang mở, thuộc shipper đó; đơn ở trạng thái Assigned. \\
+\hline
+\textbf{Luồng sự kiện chính} & 1. Shipper xem nhiệm vụ đang mở (\texttt{Get\allowbreak{}Active\allowbreak{}Tasks}) và nhập mã nhiệm vụ. \newline 2. \texttt{Delivery\allowbreak{}Service.\allowbreak{}Pick\allowbreak{}Up} gọi hàm nội bộ \texttt{Load}: kiểm tra nhiệm vụ tồn tại, đúng chủ sở hữu, còn mở và đơn hàng tồn tại. \newline 3. Gọi \texttt{order.\allowbreak{}Pick\allowbreak{}Up()}: \texttt{Assigned\allowbreak{}State} chuyển đơn sang PickedUp. \newline 4. Lưu đơn, phát sự kiện \textquotedblleft{}Shipper đã lấy hàng\textquotedblright{}. \newline 5. Khi xuất phát, shipper chọn \textquotedblleft{}Bắt đầu vận chuyển\textquotedblright{} (\texttt{Start\allowbreak{}Transit}): PickedUp $\rightarrow$ InTransit, sự kiện \textquotedblleft{}Hàng đang được vận chuyển\textquotedblright{}. \newline 6. Khi đến khu vực giao, shipper chọn \textquotedblleft{}Đi giao\textquotedblright{} (\texttt{Start\allowbreak{}Out\allowbreak{}For\allowbreak{}Delivery}): InTransit $\rightarrow$ OutForDelivery, sự kiện \textquotedblleft{}Shipper đang đi giao\textquotedblright{}. \\
+\hline
+\textbf{Luồng thay thế / Ngoại lệ} & • \textbf{Không tìm thấy shipper khi đăng nhập:} Ném \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}. \newline • \textbf{Lỗi định danh nhiệm vụ:} Mã nhiệm vụ không tồn tại hoặc của shipper khác: ném \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}. \newline • \textbf{Nhiệm vụ đã đóng:} Ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}. \newline • \textbf{Thao tác sai thứ tự:} Lấy hàng hai lần, đi giao khi chưa vận chuyển\ldots: lớp trạng thái ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} (BR6). \\
+\hline
+\textbf{Hậu điều kiện} & Đơn lần lượt qua PickedUp, InTransit, OutForDelivery; mỗi chặng thêm một \texttt{Tracking\allowbreak{}Event}. Từ PickedUp khách không còn hủy được đơn (BR5). Nhiệm vụ và tải của shipper không đổi. \\
+\hline
+\textbf{Hàm điều khiển} & \ttfamily DeliveryService.\allowbreak{}PickUp, StartTransit, StartOutForDelivery (string taskId, string? shipperId = null) \\
+\hline
+\textbf{Quy tắc nghiệp vụ} & BR5, BR6 \\
+\hline
+\end{longtable}}
+
+\subsection{Use case B3: Giao thành công}
+
+Ca sử dụng ghi nhận người nhận đã nhận hàng, tính hoa hồng cho shipper và kích hoạt các xử lý tài chính tự động. Đặc tả chi tiết được trình bày trong Bảng~\ref{tab:ucb3}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{3.0cm}|>{\RaggedRight\arraybackslash}p{11.1cm}|}
+\caption{Đặc tả chi tiết Use case B3 -- Xác nhận giao hàng thành công}\label{tab:ucb3}\\
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endhead
+\textbf{Mã / Tên Use case} & B3 – Xác nhận giao hàng thành công \\
+\hline
+\textbf{Tác nhân} & Shipper (\texttt{Shipper\allowbreak{}Console}) \\
+\hline
+\textbf{Tiền điều kiện} & Nhiệm vụ đang mở, thuộc shipper đang đăng nhập; đơn ở trạng thái InTransit hoặc OutForDelivery. \\
+\hline
+\textbf{Luồng sự kiện chính} & 1. Shipper chọn \textquotedblleft{}Giao thành công\textquotedblright{} và nhập mã nhiệm vụ. \newline 2. \texttt{Delivery\allowbreak{}Service.\allowbreak{}Complete\allowbreak{}Delivery} gọi \texttt{Load} để tải và kiểm tra nhiệm vụ, đơn hàng; xác nhận shipper của nhiệm vụ tồn tại. \newline 3. Gọi \texttt{order.\allowbreak{}Complete()}: trạng thái chuyển sang Delivered. \newline 4. Ghi lần giao thành công: \texttt{task.\allowbreak{}Add\allowbreak{}Attempt(true, Failure\allowbreak{}Reason.\allowbreak{}None, \ldots)}. \newline 5. Tính hoa hồng = 70\% cước, làm tròn đến đồng (\texttt{Report\allowbreak{}Service.\allowbreak{}Commission}) và gán qua \texttt{task.\allowbreak{}Record\allowbreak{}Commission}. \newline 6. Lưu nhiệm vụ và đơn hàng. \newline 7. Phát sự kiện \textquotedblleft{}Giao hàng thành công\textquotedblright{}. \texttt{Tracking\allowbreak{}Logger} ghi mốc hành trình. \newline 8. \texttt{Billing\allowbreak{}Listener} thu COD (nếu là đơn COD) và lập hóa đơn. \newline 9. \texttt{Shipper\allowbreak{}Load\allowbreak{}Listener} giải phóng tải của shipper và đóng nhiệm vụ. \\
+\hline
+\textbf{Luồng thay thế / Ngoại lệ} & • \textbf{Lỗi định danh nhiệm vụ:} Nhiệm vụ không tồn tại hoặc của shipper khác: ném \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}. \newline • \textbf{Nhiệm vụ đã đóng:} Ví dụ xác nhận lần hai: ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}. \newline • \textbf{Sai trạng thái đơn:} Đơn chưa vận chuyển (Assigned, PickedUp) hoặc đang FailedAttempt chưa \textquotedblleft{}Giao lại\textquotedblright{}: ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} (BR6); không ghi lần giao, không tính hoa hồng. \\
+\hline
+\textbf{Hậu điều kiện} & Đơn Delivered; nhiệm vụ đóng, có hoa hồng; tải shipper giảm; có hóa đơn và, với đơn COD, có Payment trạng thái Collected. \\
+\hline
+\textbf{Hàm điều khiển} & \ttfamily DeliveryService.\allowbreak{}CompleteDelivery(string taskId, string? shipperId = null) \\
+\hline
+\textbf{Quy tắc nghiệp vụ} & BR6, BR10 \\
+\hline
+\end{longtable}}
+
+\subsection{Use case B4: Báo giao thất bại}
+
+Ca sử dụng ghi nhận một lần giao không thành công kèm lý do, cho phép giao lại và tự động hoàn hàng khi đã đủ số lần giao tối đa. Đặc tả chi tiết được trình bày trong Bảng~\ref{tab:ucb4}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{3.0cm}|>{\RaggedRight\arraybackslash}p{11.1cm}|}
+\caption{Đặc tả chi tiết Use case B4 -- Báo giao thất bại, giao lại và hoàn hàng}\label{tab:ucb4}\\
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endhead
+\textbf{Mã / Tên Use case} & B4 – Báo giao thất bại, giao lại và hoàn hàng \\
+\hline
+\textbf{Tác nhân} & Shipper (\texttt{Shipper\allowbreak{}Console}) \\
+\hline
+\textbf{Tiền điều kiện} & Nhiệm vụ đang mở, thuộc shipper đang đăng nhập; đơn ở trạng thái InTransit hoặc OutForDelivery. \\
+\hline
+\textbf{Luồng sự kiện chính} & 1. Shipper nhập mã nhiệm vụ và chọn lý do: khách vắng nhà, sai địa chỉ, khách từ chối, không liên lạc được hoặc lý do khác. \newline 2. \texttt{Delivery\allowbreak{}Service.\allowbreak{}Report\allowbreak{}Failure} tải dữ liệu qua \texttt{Load}. \newline 3. Kiểm tra số lần giao chưa đạt \texttt{Max\allowbreak{}Delivery\allowbreak{}Attempts} (3) và lý do khác \texttt{None}. \newline 4. Gọi \texttt{order.\allowbreak{}Fail()}: đơn sang FailedAttempt. \newline 5. Ghi lần giao thất bại bằng \texttt{task.\allowbreak{}Add\allowbreak{}Attempt(false, reason, \ldots)}. \newline 6. Lưu nhiệm vụ, đơn hàng; phát sự kiện \textquotedblleft{}Giao thất bại lần n: $\langle$lý do$\rangle$\textquotedblright{}. \newline 7. Nếu chưa đủ 3 lần, shipper chọn \textquotedblleft{}Giao lại\textquotedblright{} (\texttt{Redeliver}): đơn trở về OutForDelivery. \newline 8. Nếu đủ 3 lần: \texttt{order.\allowbreak{}Start\allowbreak{}Return()} (Returning), lưu và phát sự kiện; sau đó \texttt{order.\allowbreak{}Finish\allowbreak{}Return()} (Returned), lưu và phát sự kiện. \newline 9. Ở mốc Returned: \texttt{Billing\allowbreak{}Listener} lập hóa đơn phí hoàn bằng 50\% cước; \texttt{Shipper\allowbreak{}Load\allowbreak{}Listener} giải phóng tải và đóng nhiệm vụ. \\
+\hline
+\textbf{Luồng thay thế / Ngoại lệ} & • \textbf{Lỗi định danh nhiệm vụ:} Nhiệm vụ không tồn tại hoặc của shipper khác: ném \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}. \newline • \textbf{Nhiệm vụ đã đóng:} Kể cả sau khi đơn đã hoàn: ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}. \newline • \textbf{Quá số lần giao:} Đã đủ 3 lần giao: ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} (BR8). \newline • \textbf{Thiếu lý do:} Không chọn lý do (\texttt{None}): ném \texttt{Validation\allowbreak{}Exception} (BR8). \newline • \textbf{Sai trạng thái đơn:} Đơn chưa vận chuyển hoặc đang FailedAttempt: \texttt{order.\allowbreak{}Fail()} ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} (BR6). \newline • \textbf{Giao lại không hợp lệ:} Chọn \textquotedblleft{}Giao lại\textquotedblright{} khi đơn không ở FailedAttempt: ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}. \\
+\hline
+\textbf{Hậu điều kiện} & • \textbf{Chưa đủ 3 lần:} Đơn FailedAttempt, nhiệm vụ vẫn mở, shipper vẫn giữ tải. \newline • \textbf{Đủ 3 lần:} Đơn Returned, nhiệm vụ đóng, hoa hồng bằng 0, không thu COD, có hóa đơn phí hoàn. \\
+\hline
+\textbf{Hàm điều khiển} & \ttfamily DeliveryService.\allowbreak{}ReportFailure(string taskId, FailureReason reason, string? shipperId = null); DeliveryService.\allowbreak{}Redeliver(\ldots) \\
+\hline
+\textbf{Quy tắc nghiệp vụ} & BR6, BR8, BR9 \\
+\hline
+\end{longtable}}
+
+\subsection{Use case B5: Thống kê}
+
+Ca sử dụng tổng hợp tình hình đơn hàng và thu nhập của shipper trong một khoảng ngày để điều phối viên đánh giá hoạt động. Đặc tả chi tiết được trình bày trong Bảng~\ref{tab:ucb5}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{3.0cm}|>{\RaggedRight\arraybackslash}p{11.1cm}|}
+\caption{Đặc tả chi tiết Use case B5 -- Thống kê đơn hàng và thu nhập shipper}\label{tab:ucb5}\\
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endhead
+\textbf{Mã / Tên Use case} & B5 – Thống kê đơn hàng và thu nhập shipper \\
+\hline
+\textbf{Tác nhân} & Điều phối viên (\texttt{Dispatcher\allowbreak{}Console}) \\
+\hline
+\textbf{Tiền điều kiện} & Không yêu cầu có sẵn dữ liệu; người dùng cung cấp khoảng ngày theo định dạng \texttt{dd/MM/yyyy}. \\
+\hline
+\textbf{Luồng sự kiện chính} & 1. Điều phối viên chọn \textquotedblleft{}Thống kê\textquotedblright{} và nhập từ ngày, đến ngày. \newline 2. \texttt{Report\allowbreak{}Service.\allowbreak{}Summary} kiểm tra khoảng ngày (\texttt{Check\allowbreak{}Range}). \newline 3. Lọc các đơn có ngày tạo (\texttt{Created\allowbreak{}At}) nằm trong khoảng, tính cả hai đầu mút. \newline 4. Đếm số đơn theo từng trạng thái và tổng số đơn. \newline 5. Tính tổng cước, không tính đơn Cancelled. \newline 6. Tính tỷ lệ thành công = Delivered / (Delivered + Returned). \newline 7. Với mỗi shipper, \texttt{Shipper\allowbreak{}Income} cộng hoa hồng của các nhiệm vụ đã đóng có \texttt{Closed\allowbreak{}At} trong khoảng. \newline 8. Hiển thị \texttt{Report\allowbreak{}Summary} và bảng thu nhập shipper. \\
+\hline
+\textbf{Luồng thay thế / Ngoại lệ} & • \textbf{Sai định dạng ngày:} Ném \texttt{Validation\allowbreak{}Exception}, quay về menu. \newline • \textbf{Khoảng ngày không hợp lệ:} Ngày bắt đầu sau ngày kết thúc: ném \texttt{Validation\allowbreak{}Exception}. \newline • \textbf{Chưa có đơn kết thúc:} Chưa có đơn Delivered hoặc Returned: tỷ lệ thành công bằng 0 (tránh chia cho 0). \newline • \textbf{Không có dữ liệu:} Không có đơn trong khoảng: các số đếm và tổng bằng 0. \\
+\hline
+\textbf{Hậu điều kiện} & Thao tác chỉ đọc, không thay đổi dữ liệu. \\
+\hline
+\textbf{Hàm điều khiển} & \ttfamily ReportService.\allowbreak{}Summary(DateTime from, DateTime to), ShipperIncome, SuccessRate \\
+\hline
+\textbf{Quy tắc nghiệp vụ} & BR10 \\
+\hline
+\end{longtable}}

@@ -6,9 +6,12 @@ Mỗi khi trạng thái của một đơn hàng thay đổi, nhiều phân hệ 
 
 Mẫu thiết kế hành vi \textbf{Observer} được triển khai nhằm thiết lập cơ chế giao tiếp hướng sự kiện lỏng lẻo (loose coupling). Tầng dịch vụ chỉ đóng vai trò phát thông báo qua \texttt{Order\allowbreak{}Status\allowbreak{}Publisher.\allowbreak{}Publish(...)} mà không cần quan tâm có bao nhiêu bộ lắng nghe đang theo dõi sự kiện đó.
 
-\begin{center}
-  \textit{(Chèn Hình 4.4: Sơ đồ lớp mẫu Observer tại vị trí này)}
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/observer.png}
+    \caption{Sơ đồ lớp mẫu Observer tại vị trí này}
+    \label{fig:observer}
+\end{figure}
 
 \subsection{Vai trò các thành phần trong mã nguồn}
 

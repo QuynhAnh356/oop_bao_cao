@@ -4,7 +4,7 @@
 
 \subsection{Xác định tác nhân và cơ chế phân quyền}
 
-Dựa trên khảo sát bài toán giao nhận hàng hóa chặng cuối, hệ thống \texttt{Delivery\allowbreak{}Management} tương tác trực tiếp với ba nhóm tác nhân (Actor) chính. Mỗi tác nhân đại diện cho một vai trò nghiệp vụ độc lập, tương ứng với một lớp giao diện biên (Boundary Class) riêng biệt tại tầng giao diện người dùng (UI) nhằm đảm bảo tính tách biệt về chức năng và quyền hạn truy cập dữ liệu.
+Dựa trên khảo sát bài toán giao nhận hàng hóa chặng cuối, hệ thống \texttt{Delivery\allowbreak{} \\Management} tương tác trực tiếp với ba nhóm tác nhân (Actor) chính. Mỗi tác nhân đại diện cho một vai trò nghiệp vụ độc lập, tương ứng với một lớp giao diện biên (Boundary Class) riêng biệt tại tầng giao diện người dùng (UI) nhằm đảm bảo tính tách biệt về chức năng và quyền hạn truy cập dữ liệu.
 
 \begin{itemize}
   \item \textbf{Khách hàng gửi (\textit{Customer}):} Là cá nhân hoặc tổ chức sử dụng dịch vụ vận chuyển để gửi kiện hàng. Khách hàng tương tác với hệ thống thông qua lớp giao diện \texttt{Customer\allowbreak{}Console}. Quyền hạn của khách hàng bao gồm: yêu cầu báo giá cước vận chuyển, khởi tạo đơn hàng mới, hủy đơn hàng khi chưa được lấy hàng, tra cứu lịch sử hành trình, thực hiện thanh toán trả trước và xem hóa đơn điện tử. Để đảm bảo tính bảo mật và riêng tư dữ liệu, hệ thống áp đặt cơ chế cô lập theo quyền sở hữu: khách hàng chỉ được phép truy xuất và thao tác trên các đơn hàng có thuộc tính \texttt{Sender.\allowbreak{}Id} trùng khớp với mã định danh đang đăng nhập; mọi nỗ lực truy cập đơn hàng của khách hàng khác đều bị từ chối bằng ngoại lệ \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception} nhằm tránh rò rỉ thông tin về sự tồn tại của mã vận đơn.

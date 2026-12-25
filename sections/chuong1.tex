@@ -18,7 +18,7 @@ Nếu bài toán này được vận hành bằng phương pháp thủ công ho�
     \item \textbf{Xung đột và thiếu nhất quán giữa dữ liệu vận hành và dữ liệu tài chính:} Các sự kiện thay đổi trạng thái vận đơn luôn kéo theo các hệ quả về mặt lưu vết hành trình và hạch toán kế toán. Khi hai luồng nghiệp vụ này bị gắn kết cứng với nhau, hệ thống dễ gặp tình trạng mất dấu lịch sử vận chuyển, thu hộ tiền mặt trùng lặp, xuất hóa đơn nhiều lần cho cùng một vận đơn hoặc đối soát nhầm các khoản tiền chưa thực thu.
 \end{itemize}
 
-Xuất phát từ những yêu cầu thực tiễn và thách thức kỹ thuật nêu trên, đề tài \textbf{\enquote{Xây dựng Hệ thống Quản lý Giao hàng (DeliveryManagement)}} được thực hiện hướng tới việc mô phỏng trọn vẹn vòng đời nghiệp vụ của một vận đơn thông qua ứng dụng giao diện dòng lệnh (Console Application), tập trung giải quyết các bài toán cốt lõi bằng kiến trúc phân tầng rõ ràng, mô hình hóa hướng đối tượng chặt chẽ, kết hợp các mẫu thiết kế (Design Patterns) và hệ thống kiểm thử tự động toàn diện.
+Xuất phát từ những yêu cầu thực tiễn và thách thức kỹ thuật nêu trên, đề tài \textbf{Xây dựng Hệ thống Quản lý Giao hàng (DeliveryManagement)} được thực hiện hướng tới việc mô phỏng trọn vẹn vòng đời nghiệp vụ của một vận đơn thông qua ứng dụng giao diện dòng lệnh (Console Application), tập trung giải quyết các bài toán cốt lõi bằng kiến trúc phân tầng rõ ràng, mô hình hóa hướng đối tượng chặt chẽ, kết hợp các mẫu thiết kế (Design Patterns) và hệ thống kiểm thử tự động toàn diện.
 
 \section{Mục tiêu, phạm vi và các giả định nghiệp vụ}
 \label{sec:muctieu-phamvi}
@@ -57,11 +57,11 @@ Báo cáo được triển khai nhằm đạt được ba mục tiêu trọng t�
 
     \item \textbf{Mô hình hóa 10 trạng thái vòng đời đơn hàng:} Vòng đời của một đơn hàng được phân rã tường minh thành 10 trạng thái độc lập, trong đó 3 trạng thái kết thúc (\textit{Delivered}, \textit{Returned}, \textit{Cancelled}) được cài đặt thành các lớp trạng thái riêng biệt để ngăn chặn mọi hành vi chuyển đổi tiếp theo.
 
-    \item \textbf{Bổ sung thao tác chuyển tiếp trung gian:} Nhằm đảm bảo máy trạng thái vận hành qua đầy đủ các giai đoạn thực tế như trung chuyển (\textit{InTransit}), xuất phát đi giao (\textit{OutForDelivery}) và tái giao hàng (\textit{Redeliver}), lớp dịch vụ \texttt{DeliveryService} cung cấp bổ sung các phương thức điều khiển tương ứng (\texttt{StartTransit}, \texttt{StartOutForDelivery}, \texttt{Redeliver}).
+    \item \textbf{Bổ sung thao tác chuyển tiếp trung gian:} Nhằm đảm bảo máy trạng thái vận hành qua đầy đủ các giai đoạn thực tế như trung chuyển (\textit{InTransit}), xuất phát đi giao (\textit{OutFor Delivery}) và tái giao hàng (\textit{Redeliver}), lớp dịch vụ \texttt{DeliveryService} cung cấp bổ sung các phương thức điều khiển tương ứng (\texttt{StartTransit}, \texttt{StartOutForDelivery}, \texttt{Redeliver}).
 
     \item \textbf{Cơ chế định danh và phân quyền truy cập:} Khách hàng và nhân viên giao hàng đăng nhập vào phân hệ tương ứng thông qua mã định danh duy nhất (không sử dụng mật khẩu); phân hệ điều phối viên được truy cập trực tiếp từ trình đơn chính của ứng dụng.
 
-    \item \textbf{Bảo mật dữ liệu theo quyền sở hữu:} Hệ thống áp dụng cơ chế cô lập dữ liệu nghiêm ngặt: khách hàng chỉ được phép tra cứu hành trình, thanh toán, xem hóa đơn hoặc hủy đối với các đơn hàng do chính mình khởi tạo. Mọi nỗ lực truy xuất đơn hàng thuộc về khách hàng khác đều bị từ chối bằng thông báo lỗi chung (\textit{\enquote{Không tìm thấy đơn hàng\ldots}}) nhằm tránh làm rò rỉ thông tin về sự tồn tại của mã vận đơn; đồng thời giao diện khách hàng không hiển thị danh sách toàn bộ khách hàng trong hệ thống.
+    \item \textbf{Bảo mật dữ liệu theo quyền sở hữu:} Hệ thống áp dụng cơ chế cô lập dữ liệu nghiêm ngặt: khách hàng chỉ được phép tra cứu hành trình, thanh toán, xem hóa đơn hoặc hủy đối với các đơn hàng do chính mình khởi tạo. Mọi nỗ lực truy xuất đơn hàng thuộc về khách hàng khác đều bị từ chối bằng thông báo lỗi chung (\textit{Không tìm thấy đơn hàng\ldots}) nhằm tránh làm rò rỉ thông tin về sự tồn tại của mã vận đơn; đồng thời giao diện khách hàng không hiển thị danh sách toàn bộ khách hàng trong hệ thống.
 
     \item \textbf{Cơ chế phục hồi nhập liệu tại giao diện:} Khi người dùng nhập sai định dạng ở một trường thông tin cụ thể (như số điện thoại, khối lượng kiện hàng, địa chỉ), giao diện chỉ yêu cầu nhập lại đúng trường dữ liệu bị lỗi thông qua cơ chế \texttt{ConsoleIo.Retry}, tránh gây phiền hà khi phải nhập lại toàn bộ biểu mẫu.
 

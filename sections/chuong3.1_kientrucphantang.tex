@@ -20,14 +20,17 @@ Hệ thống \texttt{Delivery\allowbreak{}Management} được tổ chức theo 
   \item \textbf{Điểm lắp ráp phụ thuộc (\texttt{Program.\allowbreak{}cs} -- Composition Root):} Là nơi duy nhất trong toàn bộ ứng dụng thực hiện việc khởi tạo các đối tượng cụ thể, lựa chọn cơ chế lưu trữ (\texttt{Csv*} hoặc \texttt{InMemory*} thông qua tham số dòng lệnh \texttt{--memory}), đăng ký các bộ lắng nghe sự kiện (\texttt{IOrder\allowbreak{}Observer}) và tiêm phụ thuộc (Dependency Injection) vào các tầng dịch vụ và giao diện.
 \end{itemize}
 
-\begin{center}
-  \textit{(Chèn Hình 3.1: Sơ đồ kiến trúc phân tầng và chiều phụ thuộc thực tế trong mã nguồn tại vị trí này)}
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/phantang.png}
+    \caption{Sơ đồ kiến trúc phân tầng}
+    \label{fig:phantang}
+\end{figure}
 
 \textbf{Đánh giá kỹ thuật về chiều phụ thuộc trong mã nguồn:} Về mặt lý thuyết, kiến trúc phân tầng hướng tới luồng phụ thuộc một chiều từ trên xuống (UI $\rightarrow$ Services $\rightarrow$ Repositories $\rightarrow$ Models). Tuy nhiên, trong quá trình tổ chức mã nguồn thực tế, do nhóm gom toàn bộ 4 mẫu thiết kế GoF vào cùng một không gian tên (namespace) \texttt{Patterns/} để thuận tiện cho việc tra cứu và đối chiếu, hệ thống phát sinh hai liên kết phụ thuộc chéo mức namespace:
 
 \begin{enumerate}
-  \item \textbf{Giữa \texttt{Models} và \texttt{Patterns.\allowbreak{}State}:} Lớp \texttt{Models.\allowbreak{}Order} nắm giữ tham chiếu giao diện \texttt{IOrder\allowbreak{}State \_state} và gọi \texttt{Order\allowbreak{}State\allowbreak{}Factory.\allowbreak{}For(...)} thuộc \texttt{Patterns.\allowbreak{}State}; ngược lại, các lớp trạng thái trong \texttt{Patterns.\allowbreak{}State} nhận đối tượng Order làm tham số để gọi phương thức nội bộ \texttt{order.\allowbreak{}Transition\allowbreak{}To(...)}.
+  \item \textbf{Giữa \texttt{Models} và \texttt{Patterns.\allowbreak{}State}:} Lớp \texttt{Models.\allowbreak{}Order} nắm giữ tham chiếu giao diện \texttt{IOrder\allowbreak{}State \_state} và gọi \texttt{Order\allowbreak{}State\allowbreak{}Factory.\allowbreak{}For(...)} thuộc \\ \texttt{Patterns.\allowbreak{}State}; ngược lại, các lớp trạng thái trong \texttt{Patterns.\allowbreak{}State} nhận đối tượng Order làm tham số để gọi phương thức nội bộ \texttt{order.\allowbreak{}Transition\allowbreak{}To(...)}.
 
   \item \textbf{Giữa \texttt{Patterns.\allowbreak{}Observer} và \texttt{Services}:} Lớp lắng nghe \texttt{Patterns.\allowbreak{}Observer.\allowbreak{}Billing\allowbreak{}Listener} gọi trực tiếp các phương thức \texttt{Collect\allowbreak{}Cod} và \texttt{Issue\allowbreak{}Invoice} của \texttt{Services.\allowbreak{}Billing\allowbreak{}Service}, trong khi tầng Services lại phụ thuộc vào giao diện \texttt{Patterns.\allowbreak{}Observer.\allowbreak{}IOrder\allowbreak{}Observer}.
 \end{enumerate}

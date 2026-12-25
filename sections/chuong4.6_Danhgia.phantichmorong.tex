@@ -20,7 +20,7 @@
 \hline
 \textbf{Kịch bản B:} Bổ sung loại phương tiện vận chuyển mới (ví dụ: Truck -- Xe tải lớn tải trọng 2.000~kg)
 & \textbf{2 tệp bắt buộc} (không sửa đổi các lớp miền và dịch vụ cốt lõi)
-& 1. \texttt{Models/\allowbreak{}Vehicles/\allowbreak{}Truck.\allowbreak{}cs}: tạo mới lớp con kế thừa Vehicle (ghi đè \texttt{Max\allowbreak{}Load\allowbreak{}Kg} và \texttt{Type\allowbreak{}Name => \enquote{Truck}}). \newline 2. \texttt{Repositories/\allowbreak{}Csv/\allowbreak{}Csv\allowbreak{}Shipper\allowbreak{}Repository.\allowbreak{}cs}: bổ sung nhánh \texttt{\enquote{Truck} => new Truck(...)} trong hàm khôi phục dữ liệu \texttt{From\allowbreak{}Row}. \newline \textit{(Tùy chọn: cập nhật \texttt{App\allowbreak{}Config} và \texttt{Data\allowbreak{}Seeder} nếu cần tạo dữ liệu mẫu)}.
+& 1. \texttt{Models/\allowbreak{}Vehicles/\allowbreak{}Truck.\allowbreak{}cs}: tạo mới lớp con kế thừa Vehicle (ghi đè \texttt{Max\allowbreak{}Load\allowbreak{}Kg} và \texttt{Type\allowbreak{}Name => Truck}). \newline 2. \texttt{Repositories/\allowbreak{}Csv/\allowbreak{}Csv\allowbreak{}Shipper\allowbreak{}Repository.\allowbreak{}cs}: bổ sung nhánh \texttt{Truck => new Truck(...)} trong hàm khôi phục dữ liệu \texttt{From\allowbreak{}Row}. \newline \textit{(Tùy chọn: cập nhật \texttt{App\allowbreak{}Config} và \texttt{Data\allowbreak{}Seeder} nếu cần tạo dữ liệu mẫu)}.
 & \textbf{Tuân thủ rất tốt:} Nhờ tính đa hình và nguyên lý thay thế Liskov (LSP), các lớp Shipper, \texttt{Dispatch\allowbreak{}Service} và \texttt{Delivery\allowbreak{}Service} hoạt động hoàn toàn độc lập với loại xe cụ thể; điểm phụ thuộc duy nhất chỉ nằm ở khâu ánh xạ chuỗi khi đọc tệp CSV. \\
 \hline
 \end{longtable}}

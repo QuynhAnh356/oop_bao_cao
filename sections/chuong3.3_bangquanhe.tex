@@ -1,0 +1,37 @@
+\section{Quan hệ giữa các lớp}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{longtable}{|L{3.5cm}|L{2.1cm}|L{3.0cm}|L{5.1cm}|}
+\caption{Quan hệ giữa các lớp trong hệ thống}\label{tab:quanhe}\\
+\hline
+\textbf{Lớp nguồn} & \textbf{Quan hệ} & \textbf{Đích} & \textbf{Hiện thực trong mã nguồn} \\ \hline
+\endfirsthead
+\hline
+\textbf{Lớp nguồn} & \textbf{Quan hệ} & \textbf{Đích} & \textbf{Hiện thực trong mã nguồn} \\ \hline
+\endhead
+
+Customer, Employee & Kế thừa & Person & Dùng chung Id, Name, Phone, Email; kiểm tra BR12 trong constructor \\ \hline
+Shipper, Dispatcher & Kế thừa & Employee & Bổ sung HireDate từ lớp cha trừu tượng \\ \hline
+Motorbike, Van & Kế thừa & Vehicle & Ghi đè MaxLoadKg, TypeName \\ \hline
+CsvRepository\textless T\textgreater & Kế thừa & InMemory\-Repository\textless T\textgreater & Ghi đè Save để ghi tệp qua tệp tạm \texttt{.tmp} \\ \hline
+WeightBasedFee, FeeDecorator & Thực thi & IFee\-Calculator & Cùng phương thức Calculate(Order) \\ \hline
+TrackingLogger, BillingListener, ShipperLoad\-Listener & Thực thi & IOrderObserver & Cùng phương thức On\-Status\-Changed \\ \hline
+Customer & Hợp thành & Address & Bắt buộc khác null; lưu cùng khách hàng \\ \hline
+Order & Hợp thành & Address (lấy, giao) & Tạo trong OrderService.Build; IsSameProvince() phục vụ BR2 \\ \hline
+Order & Hợp thành & Parcel & Không có repository riêng; kiểm tra khối lượng (BR1), giá trị khai báo không âm \\ \hline
+DeliveryTask & Hợp thành & Delivery\-Attempt & Chỉ thêm qua AddAttempt, chặn quá số lần giao (BR8) \\ \hline
+Shipper & Kết tập & Vehicle & Xe được truyền vào qua constructor \\ \hline
+OrderStatus\-Publisher & Kết tập & IOrderObserver & Subscribe/\allowbreak{}Unsubscribe lúc chạy (Observer) \\ \hline
+Order & Liên kết & Customer & Thuộc tính Sender, dùng kiểm tra quyền sở hữu đơn \\ \hline
+Order & Liên kết (State) & IOrderState & Ủy quyền hành động; đổi trạng thái qua TransitionTo (internal) \\ \hline
+DeliveryTask & Liên kết qua mã & Order, Shipper & Chỉ giữ OrderId, ShipperId \\ \hline
+Payment, Invoice, TrackingEvent & Liên kết qua mã & Order & Chỉ giữ OrderId; Invoice và TrackingEvent bất biến \\ \hline
+Shipper & Phụ thuộc & Parcel & Nhận làm tham số trong TakeLoad, ReleaseLoad \\ \hline
+FeeService & Phụ thuộc & IFeeCalculator & Tạo chuỗi Strategy, rồi bọc COD, bảo hiểm, VIP theo điều kiện của đơn \\ \hline
+Các lớp Service & Phụ thuộc & Các interface Repository & Nhận qua constructor (DIP) \\ \hline
+\end{longtable}
+\endgroup

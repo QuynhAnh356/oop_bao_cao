@@ -2,14 +2,14 @@
 
 \subsection{Tổ chức phân cấp kế thừa (Inheritance)}
 
-Cơ chế kế thừa được xây dựng dựa trên mối quan hệ bản chất \enquote{là một} (is-a) nhằm tái sử dụng mã nguồn và chuẩn hóa cấu trúc dữ liệu giữa các thực thể cùng nhóm:
+Cơ chế kế thừa được xây dựng dựa trên mối quan hệ bản chất là một nhằm tái sử dụng mã nguồn và chuẩn hóa cấu trúc dữ liệu giữa các thực thể cùng nhóm:
 
 \begin{itemize}
   \item \textbf{Phân cấp tác nhân con người:} Person $\leftarrow$ Customer (bổ sung hạng khách hàng Tier và địa chỉ mặc định Address); Person $\leftarrow$ Employee $\leftarrow$ Shipper / Dispatcher (tách bạch vai trò nhân viên giao hàng có phương tiện và định mức tải khỏi nhân viên điều phối).
 
   \item \textbf{Phân cấp phương tiện vận chuyển:} Vehicle $\leftarrow$ Motorbike / Van (kế thừa biển số Plate và phương thức kiểm tra tải \texttt{Can\allowbreak{}Carry}, đồng thời chuyên biệt hóa tải trọng tối đa).
 
-  \item \textbf{Phân cấp ngoại lệ hệ thống:} \texttt{App\allowbreak{}Exception} $\leftarrow$ \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} / \texttt{Validation\allowbreak{}Exception} / \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception} / \texttt{Data\allowbreak{}Access\allowbreak{}Exception} (cho phép tầng giao diện bắt lỗi tập trung qua lớp cha hoặc phân loại xử lý riêng biệt).
+  \item \textbf{Phân cấp ngoại lệ hệ thống:} \texttt{App\allowbreak{}Exception} $\leftarrow$ \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} / \\\texttt{Validation\allowbreak{}Exception} / \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception} / \texttt{Data\allowbreak{}Access\allowbreak{}Exception} (cho phép tầng giao diện bắt lỗi tập trung qua lớp cha hoặc phân loại xử lý riêng biệt).
 
   \item \textbf{Phân cấp kho lưu trữ:} \texttt{In\allowbreak{}Memory\allowbreak{}Repository<T>} $\leftarrow$ \texttt{Csv\allowbreak{}Repository<T>} (tái sử dụng cấu trúc bộ nhớ đệm \texttt{Dictionary} của lớp cha để tối ưu tốc độ truy vấn trước khi đồng bộ xuống tệp CSV).
 \end{itemize}

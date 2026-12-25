@@ -6,9 +6,12 @@ Vòng đời của một đơn hàng trong hệ thống trải qua 10 trạng th
 
 Mẫu thiết kế hành vi \textbf{State} được sử dụng để tách mỗi trạng thái của đơn hàng thành một lớp độc lập. Tại mỗi lớp trạng thái, lập trình viên chỉ cần ghi đè (override) duy nhất những hành động chuyển tiếp hợp lệ; toàn bộ các hành động không hợp lệ còn lại sẽ được lớp cơ sở \texttt{Base\allowbreak{}Order\allowbreak{}State} mặc định từ chối bằng ngoại lệ \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}.
 
-\begin{center}
-  \textit{(Chèn Hình 4.3: Sơ đồ lớp mẫu State tại vị trí này)}
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/state.png}
+    \caption{Sơ đồ lớp mẫu State tại vị trí này}
+    \label{fig:state}
+\end{figure}
 
 \subsection{Ma trận chuyển đổi của 10 lớp trạng thái}
 
