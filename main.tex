@@ -31,6 +31,7 @@
 \allowbreak % Cho phép ngắt trang giữa các đoạn dài
 
 \setlength{\parindent}{1cm} % Khoảng cách thụt đầu dòng mỗi đoạn
+\emergencystretch=2em % Giảm tràn dòng do tên lớp/phương thức dài
 
 % ================= HEADER & FOOTER =================
 \usepackage{fancyhdr}
@@ -65,7 +66,6 @@
 \usepackage{tikz}
 \usetikzlibrary{calc}
 \usepackage{array}
-\usepackage{tabularx}
 \usepackage{longtable}
 \usepackage{multirow}
 \usepackage{enumerate}
@@ -109,14 +109,14 @@
 \renewcommand\lstlistlistingname{Danh sách mã nguồn}
 \renewcommand{\lstlistingname}{Mã}
 
-% Bảng màu cho C++
+% Bảng màu cho C#
 \definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
 \definecolor{codeblue}{rgb}{0.0,0.0,0.8}
 \definecolor{backcolour}{rgb}{0.97,0.97,0.99}
 
 \lstset{
-    language=C++,
+    language=[Sharp]C,
     backgroundcolor=\color{backcolour},
     commentstyle=\color{codegreen},
     keywordstyle=\bfseries\color{codeblue},
@@ -141,8 +141,9 @@
 \usepackage[titletoc,toc,page]{appendix}
 \usepackage{hyperref}
 \usepackage[backend=biber, style=numeric, sorting=none]{biblatex}
-\addbibresource{references_vi.bib}
-\addbibresource{references_en.bib}
+% Khi bổ sung file .bib tài liệu tham khảo, bỏ chú thích 2 dòng dưới:
+% \addbibresource{references_vi.bib}
+% \addbibresource{references_en.bib}
 
 \DeclareSourcemap{
   \maps[datatype=bibtex]{
@@ -173,7 +174,6 @@
     \restoregeometry % Khôi phục lề cũ
 }
 
-\fontsize{12pt}{14pt}\selectfont
 \renewcommand{\baselinestretch}{1.3}
 
 \addtocontents{toc}{{\protect\thispagestyle{empty}}}
@@ -185,8 +185,6 @@
 \renewcommand{\numberline}{Hình~\oldnumberline}
 \listoffigures} 
 \thispagestyle{empty}
-\newpage
-	
 \newpage
 {\let\oldnumberline\numberline
 \renewcommand{\numberline}{Bảng~\oldnumberline}
@@ -225,11 +223,13 @@
 \input{sections/chuong5.4_SOLIDvaquyuocdatten.tex}
 \input{sections/chuong6.1_bang20vaphancapngoaile.tex}
 \input{sections/chuong6.2_dulieumau.tex}
+\input{sections/chuong6.3.1_thongkedonettest.tex}
 \input{sections/chuong6.3.2_kiemthuA.tex}
 \input{sections/chuong6.3.2_kiemthuB.tex}
 \input{sections/chuong6.4_release.tex}
 \input{sections/chuong6.5_kichbanchaydemo.tex}
 \input{sections/chuong7_Kluan.hanche.huongphattrien.tex}
 \input{sections/tailieuthamkhao.tex}
+\input{sections/phancongcongviec.tex}
 
 \end{document}

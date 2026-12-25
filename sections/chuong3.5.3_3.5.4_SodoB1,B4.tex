@@ -1,6 +1,6 @@
 \subsection{Sơ đồ tuần tự: Phân công đơn hàng cho shipper (Use case B1)}
 
-Sơ đồ tuần tự của ca sử dụng \textbf{B1} mô tả trình tự tương tác theo thời gian giữa tác nhân Điều phối viên và các đối tượng thuộc tầng giao diện, tầng dịch vụ, tầng miền, tầng lưu trữ và cơ chế quan sát sự kiện khi giao một vận đơn đang chờ xử lý cho shipper phù hợp:
+Sơ đồ tuần tự của ca sử dụng \textbf{B1} (Hình~\ref{fig:seq_b1_assign}) mô tả trình tự tương tác theo thời gian giữa tác nhân Điều phối viên và các đối tượng thuộc tầng giao diện, tầng dịch vụ, tầng miền, tầng lưu trữ và cơ chế quan sát sự kiện khi giao một vận đơn đang chờ xử lý cho shipper phù hợp:
 
 \begin{enumerate}
   \item \textbf{Tiếp nhận yêu cầu:} Điều phối viên chọn chức năng phân công đơn trên \texttt{Dispatcher\allowbreak{}Console}, nhập mã đơn và mã shipper; lớp giao diện gọi \texttt{Dispatch\allowbreak{}Service.\allowbreak{}Assign (orderId, shipperId)}.
@@ -11,13 +11,13 @@ Sơ đồ tuần tự của ca sử dụng \textbf{B1} mô tả trình tự tư�
 
   \item \textbf{Khởi tạo nhiệm vụ và lưu trữ:} \texttt{Dispatch\allowbreak{}Service} lấy mã mới qua \texttt{ITask\allowbreak{}Repository.\allowbreak{}Next\allowbreak{}Id()}, tạo \texttt{Delivery\allowbreak{}Task} gắn \texttt{OrderId -- ShipperId}, rồi lần lượt gọi \texttt{ITask\allowbreak{}Repository.\allowbreak{}Save(task)}, \texttt{IShipper\allowbreak{}Repository.\allowbreak{}Save(shipper)} và \texttt{IOrder\allowbreak{}Repository.\allowbreak{}Save(order)}.
 
-  \item \textbf{Phát sự kiện và ghi hành trình:} \texttt{Dispatch\allowbreak{}Service} gọi \texttt{Order\allowbreak{}Status\allowbreak{}Publisher.\allowbreak{}Publish(order, from, Đã phân công cho shipper )} với \texttt{from} \texttt{= Created}. \texttt{Tracking\allowbreak{}Logger.\allowbreak{}On\allowbreak{}Status\allowbreak{}Changed} ghi một \texttt{Tracking\allowbreak{}Event} vào \texttt{ITracking\allowbreak{}Repository}; \texttt{Billing\allowbreak{}Listener} và \texttt{Shipper\allowbreak{}Load\allowbreak{}Listener} cũng nhận sự kiện nhưng bỏ qua vì trạng thái đích là \texttt{Assigned}. Cuối cùng \texttt{Delivery\allowbreak{}Task} được trả về \texttt{Dispatcher\allowbreak{}Console} để hiển thị mã nhiệm vụ.
+  \item \textbf{Phát sự kiện và ghi hành trình:} \texttt{Dispatch\allowbreak{}Service} gọi \texttt{Order\allowbreak{}Status\allowbreak{}Publisher.\allowbreak{}Publish(order, from, \enquote{Đã phân công cho shipper \{shipper.Name\}})} với \texttt{from} \texttt{= Created}. \texttt{Tracking\allowbreak{}Logger.\allowbreak{}On\allowbreak{}Status\allowbreak{}Changed} ghi một \texttt{Tracking\allowbreak{}Event} vào \texttt{ITracking\allowbreak{}Repository}; \texttt{Billing\allowbreak{}Listener} và \texttt{Shipper\allowbreak{}Load\allowbreak{}Listener} cũng nhận sự kiện nhưng bỏ qua vì trạng thái đích là \texttt{Assigned}. Cuối cùng \texttt{Delivery\allowbreak{}Task} được trả về \texttt{Dispatcher\allowbreak{}Console} để hiển thị mã nhiệm vụ.
 \end{enumerate}
 
 \begin{center}
   \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{images/b1.png}
+    \includegraphics[width=0.8\textwidth]{images/b11111.drawio.png}
     \caption{Sơ đồ tuần tự Use case B1 -- Phân công đơn hàng}
     \label{fig:seq_b1_assign}
   \end{figure}
@@ -25,10 +25,10 @@ Sơ đồ tuần tự của ca sử dụng \textbf{B1} mô tả trình tự tư�
 
 \subsection{Sơ đồ tuần tự: Báo giao thất bại và tự động hoàn hàng (Use case B4)}
 
-Sơ đồ tuần tự của ca sử dụng \textbf{B4} mô tả quy trình ghi nhận lần giao thất bại, kiểm soát số lần giao tối đa và chuỗi xử lý chuyển hoàn tự động khi đạt giới hạn:
+Sơ đồ tuần tự của ca sử dụng \textbf{B4} (Hình~\ref{fig:seq_b4_failure}) mô tả quy trình ghi nhận lần giao thất bại, kiểm soát số lần giao tối đa và chuỗi xử lý chuyển hoàn tự động khi đạt giới hạn:
 
 \begin{enumerate}
-  \item \textbf{Tiếp nhận yêu cầu và kiểm tra tiền điều kiện:} Shipper chọn chức năng báo giao thất bại trên \texttt{Shipper\allowbreak{}Console}, nhập mã nhiệm vụ và chọn lý do; giao diện gọi \texttt{Delivery\allowbreak{}Service.\allowbreak{}Report\allowbreak{}Failure(taskId, reason, shipperId)}. Lớp dịch vụ tải \\ \texttt{Delivery\allowbreak{}Task} và \texttt{Order} (kiểm tra tồn tại, đúng shipper và \texttt{task.\allowbreak{}Is\allowbreak{}Active}), sau đó kiểm tra \texttt{task.\allowbreak{}Attempt\allowbreak{}Count} $\ge$ \texttt{Max\allowbreak{}Delivery\allowbreak{}Attempts} (ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}, BR8) và \texttt{reason == Failure\allowbreak{}Reason.\allowbreak{}None} .
+  \item \textbf{Tiếp nhận yêu cầu và kiểm tra tiền điều kiện:} Shipper chọn chức năng báo giao thất bại trên \texttt{Shipper\allowbreak{}Console}, nhập mã nhiệm vụ và chọn lý do; giao diện gọi \texttt{Delivery\allowbreak{}Service.\allowbreak{}Report\allowbreak{}Failure(taskId, reason, shipperId)}. Lớp dịch vụ tải \\ \texttt{Delivery\allowbreak{}Task} và \texttt{Order} (kiểm tra tồn tại, đúng shipper và \texttt{task.\allowbreak{}Is\allowbreak{}Active}), sau đó kiểm tra \texttt{task.\allowbreak{}Attempt\allowbreak{}Count} $\ge$ \texttt{Max\allowbreak{}Delivery\allowbreak{}Attempts} (ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}, BR8) và \texttt{reason == Failure\allowbreak{}Reason.\allowbreak{}None} (ném \texttt{Validation\allowbreak{}Exception}, BR8).
 
   \item \textbf{Ghi nhận lần thất bại và phát sự kiện đầu tiên:} \texttt{Delivery\allowbreak{}Service} gọi \texttt{order.\allowbreak{}Fail()} để chuyển sang \texttt{Failed\allowbreak{}Attempt} (chỉ hợp lệ từ \texttt{In\allowbreak{}Transit} hoặc \texttt{Out\allowbreak{}For\allowbreak{}Delivery}), gọi \texttt{task.\allowbreak{}Add\allowbreak{}Attempt(false, reason, now, maxAttempts)}, lưu nhiệm vụ và đơn, rồi phát sự kiện để \texttt{Tracking\allowbreak{}Logger} ghi lịch sử thất bại.
 
@@ -44,7 +44,7 @@ Sơ đồ tuần tự của ca sử dụng \textbf{B4} mô tả quy trình ghi n
 \begin{center}
   \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{images/b4.png}
+    \includegraphics[width=0.8\textwidth]{images/b44444.drawio.png}
     \caption{Sơ đồ tuần tự Use case B4 -- Báo giao thất bại và hoàn hàng}
     \label{fig:seq_b4_failure}
   \end{figure}

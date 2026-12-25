@@ -1,4 +1,4 @@
-\section{Đặc tả chi tiết các Use case (Nhóm A: A1--A5)}
+\section{Đặc tả chi tiết các Use case (Nhóm A và Nhóm B)}
 
 Để làm cơ sở cho việc thiết kế lớp và cài đặt thuật toán, các ca sử dụng được đặc tả chi tiết theo cấu trúc chuẩn gồm: mã và tên ca sử dụng, tác nhân kích hoạt, tiền điều kiện, luồng sự kiện chính, các luồng thay thế/ngoại lệ, hậu điều kiện, phương thức điều khiển tại tầng dịch vụ và các quy tắc nghiệp vụ ràng buộc. Toàn bộ các luồng ngoại lệ dưới đây đều được ánh xạ trực tiếp từ các lớp ngoại lệ miền (\texttt{Validation\allowbreak{}Exception}, \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}, \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}) trong mã nguồn thực tế.
 
@@ -31,7 +31,7 @@ Ca sử dụng cho phép khách hàng khởi tạo một vận đơn mới trên
 \hline
 \textbf{Hàm điều khiển} & \ttfamily OrderService.\allowbreak{}CreateOrder(CreateOrderRequest) \\
 \hline
-\textbf{Quy tắc nghiệp vụ} & BR1, BR4, BR12 \\
+\textbf{Quy tắc nghiệp vụ} & BR1, BR2, BR3, BR4, BR11, BR12 \\
 \hline
 \end{longtable}}
 

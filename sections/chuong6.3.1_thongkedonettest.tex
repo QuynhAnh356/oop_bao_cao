@@ -2,7 +2,7 @@
 
 \subsection{Thống kê kết quả thực thi \texttt{dotnet test}}
 
-Dự án kiểm thử \texttt{Delivery\allowbreak{}Management.\allowbreak{}Tests} được xây dựng bằng thư viện xUnit 2.9.2, sử dụng bộ công cụ giả lập \texttt{Test\allowbreak{}App} kết hợp \texttt{Fake\allowbreak{}Time} (kế thừa \texttt{Time\allowbreak{}Provider}) để kiểm soát chính xác các mốc thời gian và trạng thái bộ nhớ trong từng ca kiểm thử. Kết quả thực thi toàn bộ bộ kiểm thử bằng lệnh \texttt{dotnet test} đạt \textbf{120/120 ca kiểm thử thành công} (Failed: 0, Passed: 120, Skipped: 0) trong thời gian chỉ 145~ms, biên dịch hoàn toàn không có lỗi (0 errors).
+Dự án kiểm thử \texttt{Delivery\allowbreak{}Management.\allowbreak{}Tests} được xây dựng bằng thư viện xUnit 2.9.2, sử dụng bộ công cụ giả lập \texttt{Test\allowbreak{}App} kết hợp \texttt{Fake\allowbreak{}Time} (kế thừa \texttt{Time\allowbreak{}Provider}) để kiểm soát chính xác các mốc thời gian và trạng thái bộ nhớ trong từng ca kiểm thử. Kết quả thực thi toàn bộ bộ kiểm thử bằng lệnh \texttt{dotnet test} đạt \textbf{120/120 ca kiểm thử thành công} (Failed: 0, Passed: 120, Skipped: 0), biên dịch không có lỗi (0 errors; có 3 cảnh báo gợi ý từ bộ phân tích \texttt{xUnit2009} tại tệp \texttt{UiTests.cs}).
 
 Bộ kiểm thử bao gồm \textbf{98 phương thức kiểm thử} (gồm 90 phương thức đơn \texttt{[Fact]} và 8 phương thức tham số hóa \texttt{[Theory]} với 30 bộ dữ liệu \texttt{[Inline\allowbreak{}Data]}), sinh ra tổng cộng 120 kịch bản thực thi độc lập, vượt xa yêu cầu tối thiểu 20 ca kiểm thử của đồ án. Bảng~\ref{tab:unittest-summary} thống kê độ bao phủ kiểm thử phân bố theo từng tệp mã nguồn.
 

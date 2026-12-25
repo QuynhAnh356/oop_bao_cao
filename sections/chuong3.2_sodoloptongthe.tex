@@ -1,11 +1,11 @@
 \section{Sơ đồ lớp tổng thể}
 
-Sơ đồ lớp tổng thể mô hình hóa cấu trúc tĩnh của hệ thống, thể hiện đầy đủ \textbf{16 lớp thực thể/đối tượng giá trị miền} cùng các giao diện cốt lõi thuộc tầng mẫu thiết kế (\texttt{IFee\allowbreak{}Calculator}, \texttt{IOrder\allowbreak{}State}, \texttt{IOrder\allowbreak{}Observer}). Trong sơ đồ này, các mối quan hệ hướng đối tượng như kế thừa (Person $\leftarrow$ Employee $\leftarrow$ Shipper/Dispatcher; Vehicle $\leftarrow$ Motorbike/Van), hợp thành chặt chẽ (Order chứa Parcel; \texttt{Delivery\allowbreak{}Task} chứa danh sách \texttt{Delivery\allowbreak{}Attempt}), kết tập (Shipper sử dụng Vehicle) và tham chiếu mềm qua mã định danh chuỗi (\texttt{Order\allowbreak{}Id}, \texttt{Shipper\allowbreak{}Id}) được thể hiện tường minh nhằm đảm bảo tính toàn vẹn dữ liệu và tránh tham chiếu vòng khi tuần tự hóa sang tệp CSV.
+Sơ đồ lớp tổng thể (Hình~\ref{fig:class-diagram}) mô hình hóa cấu trúc tĩnh của hệ thống, thể hiện đầy đủ \textbf{16 lớp thực thể/đối tượng giá trị miền} cùng các giao diện cốt lõi thuộc tầng mẫu thiết kế (\texttt{IFee\allowbreak{}Calculator}, \texttt{IOrder\allowbreak{}State}, \texttt{IOrder\allowbreak{}Observer}). Trong sơ đồ này, các mối quan hệ hướng đối tượng như kế thừa (Person $\leftarrow$ Employee $\leftarrow$ Shipper/Dispatcher; Vehicle $\leftarrow$ Motorbike/Van), hợp thành chặt chẽ (Order chứa Parcel; \texttt{Delivery\allowbreak{}Task} chứa danh sách \texttt{Delivery\allowbreak{}Attempt}), kết tập (Shipper sử dụng Vehicle) và tham chiếu mềm qua mã định danh chuỗi (\texttt{Order\allowbreak{}Id}, \texttt{Shipper\allowbreak{}Id}) được thể hiện tường minh nhằm đảm bảo tính toàn vẹn dữ liệu và tránh tham chiếu vòng khi tuần tự hóa sang tệp CSV.
 
 \begin{center}
     \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{images/classdiagram.drawio.png}
+    \includegraphics[width=0.8\textwidth]{images/classssss.drawio.png}
     \caption{Sơ đồ lớp tổng thể Hệ thống quản lý Giao hàng}
     \label{fig:class-diagram}
     \end{figure}

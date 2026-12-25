@@ -1,0 +1,14 @@
+% File con: dùng \input{sections/phancong} trong main.tex (chỉ cần gói tabularx).
+\newpage
+\section*{Phân công công việc}
+{\small\renewcommand{\arraystretch}{1.3}
+\noindent\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Hạng mục} & \textbf{Thành viên A: Bùi Ngọc Trâm Anh - 202418832} & \textbf{Thành viên B: Dương Thị Quỳnh Anh - 202418841} \\ \hline
+Phân hệ phụ trách & Khách hàng, cước phí, tài chính & Điều phối và Vòng đời đơn hàng \\ \hline
+Use case & A1 Tạo đơn; A2 Tính phí, báo giá; A3 Hủy đơn; A4 Theo dõi; A5 Thanh toán, hóa đơn, đối soát & B1 Phân công; B2 Lấy hàng; B3 Giao thành công; B4 Giao thất bại; B5 Thống kê \\ \hline
+Cài đặt mã nguồn & OrderService, FeeService, TrackingService, BillingService, CustomerConsole, Các file liên quan đến Use case A1-A5 & DispatchService, DeliveryService, ReportService, DispatcherConsole, ShipperConsole, Các file liên quan đến Use case B1-B5 \\ \hline
+Mẫu thiết kế & Strategy, Decorator; TrackingLogger, BillingListener & State; Observer (OrderStatusPublisher, ShipperLoadListener) \\ \hline
+Kiểm thử & Đơn hàng, tính cước, thanh toán, kiểm tra dữ liệu & Phân công, giao nhận, trạng thái, thống kê \\ \hline
+Báo cáo & Chương 1 và những mục ứng với phân hệ A & Các mục ứng với phân hệ B \\ \hline
+\end{tabularx}\par}

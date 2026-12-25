@@ -1,49 +1,18 @@
 \section{Kịch bản chạy thử nghiệm (Demo) và đối chiếu số liệu}
 
-Để kiểm chứng sự phối hợp đồng bộ giữa các phân hệ trong thực tế, nhóm thực hiện kịch bản chạy thử nghiệm khép kín thông qua lệnh \texttt{dotnet run --no-build --memory} với chuỗi thao tác liên hoàn: khách hàng thường C001 khởi tạo vận đơn gói giao nhanh (Express), khối lượng 3~kg, tuyến liên tỉnh (TP.~Hồ Chí Minh -- Hà Nội), giá trị khai báo 6.000.000 đ, thu hộ COD 1.000.000 đ; điều phối viên phân công cho shipper S002 (xe tải nhỏ); shipper thực hiện trọn vẹn quy trình từ lấy hàng đến giao thành công; khách hàng tra cứu hành trình và hóa đơn; cuối cùng điều phối viên đối soát khoản tiền COD và trích xuất báo cáo thống kê trong ngày.
+Để kiểm chứng sự phối hợp đồng bộ giữa các phân hệ trong thực tế, nhóm thực hiện kịch bản chạy thử nghiệm khép kín thông qua lệnh \texttt{dotnet run --no-build -- --memory} với chuỗi thao tác liên hoàn: khách hàng thường C001 khởi tạo vận đơn gói giao nhanh (Express), khối lượng 3~kg, tuyến liên tỉnh (TP.~Hồ Chí Minh -- Hà Nội), giá trị khai báo 6.000.000 đ, thu hộ COD 1.000.000 đ; điều phối viên phân công cho shipper S002 (xe tải nhỏ); shipper thực hiện trọn vẹn quy trình từ lấy hàng đến giao thành công; khách hàng tra cứu hành trình và hóa đơn; cuối cùng điều phối viên đối soát khoản tiền COD và trích xuất báo cáo thống kê trong ngày.
 
-Kết quả trích xuất trực tiếp từ màn hình giao diện console của chương trình:
+Kết quả tóm tắt từ kịch bản chạy thực tế trên giao diện console của chương trình
 
-{\setstretch{1.0}\fontsize{8.5pt}{10.5pt}\selectfont
-\begin{verbatim}
-HỆ THỐNG QUẢN LÝ GIAO HÀNG (dữ liệu trong bộ nhớ)
-Mã mẫu: khách C001 (thường), C002 (VIP);
-        shipper S001 (xe máy), S002 (xe tải), S003 (đang nghỉ).
-
---- KHÁCH HÀNG C001 ---
-Đã tạo đơn ORD0001. Cước: 85.000 đ. Trạng thái: Mới tạo.
-
---- ĐIỀU PHỐI VIÊN ---
-Mã đơn: ORD0001 | Mã shipper: S002
-Đã phân công. Mã nhiệm vụ: TSK0001.
-
---- SHIPPER S002 ---
-Mã nhiệm vụ: TSK0001 -> Đã lấy hàng.
-Mã nhiệm vụ: TSK0001 -> Đang vận chuyển.
-Mã nhiệm vụ: TSK0001 -> Đang đi giao.
-Mã nhiệm vụ: TSK0001 -> Đã ghi nhận giao thành công.
-
---- KHÁCH HÀNG C001 (Theo dõi hành trình & hóa đơn) ---
-22/12/2026 13:47 | Mới tạo         | Đơn hàng được tạo
-22/12/2026 13:47 | Đã phân công    | Đã phân công cho shipper Phạm Văn Dũng
-22/12/2026 13:47 | Đã lấy hàng     | Shipper đã lấy hàng
-22/12/2026 13:47 | Đang vận chuyển | Hàng đang được vận chuyển
-22/12/2026 13:47 | Đang đi giao    | Shipper đang đi giao
-22/12/2026 13:47 | Đã giao         | Giao hàng thành công
-Hóa đơn INV0001: cước 85.000 đ, VAT 8.500 đ, tổng 93.500 đ.
-
---- ĐIỀU PHỐI VIÊN (Đối soát & Thống kê) ---
-PAY0001 | đơn ORD0001 | 1.000.000 đ
-Mã khoản cần đối soát: PAY0001 -> Đã đối soát PAY0001.
-Tổng số đơn: 1 | Đã giao: 1
-Tổng cước (không tính đơn hủy): 85.000 đ
-Tỷ lệ giao thành công: 100.0%
-Thu nhập shipper:
-  S001 Lê Văn Cường  : 0 đ
-  S002 Phạm Văn Dũng : 59.500 đ
-  S003 Hoàng Thị Em  : 0 đ
-\end{verbatim}
+\directlua{
+  for i = 1, 10 do
+    tex.sprint("\\begin{figure}[H]")
+    tex.sprint("\\centering")
+    tex.sprint("\\includegraphics[width=0.85\\textwidth]{images/" .. i .. ".png}")
+    tex.sprint("\\end{figure}")
+  end
 }
+
 
 \textbf{Đối chiếu kiểm chứng số liệu tính toán thủ công:}
 
@@ -56,4 +25,6 @@ Thu nhập shipper:
   \item \textbf{Hoa hồng nhân viên giao hàng S002 (70\% cước phí):} $85.000 \times 0,7 = 59.500$ đ.
 \end{itemize}
 
-Toàn bộ các con số đầu ra trên giao diện đều trùng khớp tuyệt đối với kết quả tính toán lý thuyết theo các quy tắc nghiệp vụ đã thiết kế. \textit{(Lưu ý: Nhóm cần chèn thêm ảnh chụp màn hình console thực tế tương ứng với kịch bản trên và ảnh chạy tệp đóng gói \texttt{publish/\allowbreak{}Delivery\allowbreak{}Management.\allowbreak{}exe} trên máy thứ hai tại vị trí này trước khi nộp báo cáo).}
+Toàn bộ các con số đầu ra trên giao diện đều trùng khớp tuyệt đối với kết quả tính toán lý thuyết theo các quy tắc nghiệp vụ đã thiết kế.
+% TODO: Chèn ảnh chụp màn hình console thực tế và ảnh chạy tệp publish/DeliveryManagement.exe trước khi nộp báo cáo.
+

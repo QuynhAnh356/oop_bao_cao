@@ -104,7 +104,7 @@
   \item \texttt{Type\allowbreak{}Name} (\texttt{string}, override get-only): Hằng chuỗi \texttt{"Motorbike"}.
   \end{itemize}
 \item \textbf{Hành vi \& ràng buộc:} Kế thừa \texttt{Plate} và \texttt{Can\allowbreak{}Carry(decimal total\allowbreak{}Kg)} từ \texttt{Vehicle}.
-\item \textbf{Liên kết \& lưu ý:} Dùng ở \texttt{Data\allowbreak{}Seeder} (S001, S003) và \texttt{Csv\allowbreak{}Shipper\allowbreak{}Repository} (khôi phục theo \texttt{cfg.\allowbreak{}Motorbike\allowbreak{}Max\allowbreak{}Kg} từ \texttt{App\allowbreak{}Config}).
+\item \textbf{Liên kết \& lưu ý:} Dùng ở \texttt{Data\allowbreak{}Seeder} (S001, S003) và \texttt{Csv\allowbreak{}Shipper\allowbreak{}Repository} (khôi phục \texttt{MaxLoadKg} trực tiếp từ cột tương ứng trong \texttt{shippers.csv}).
 \end{itemize}
 
 \subsection{Order — Thực thể gốc (Aggregate Root) đơn hàng}
@@ -233,7 +233,7 @@
 
 \section{Đặc tả quy tắc nghiệp vụ và cài đặt}
 
-Nhóm đặc tả 12 quy tắc nghiệp vụ. Mỗi quy tắc được cài trực tiếp vào phương thức của lớp chịu trách nhiệm, không đặt ở tầng giao diện.
+Nhóm đặc tả 12 quy tắc nghiệp vụ (chi tiết tại Bảng~\ref{tab:br}). Mỗi quy tắc được cài trực tiếp vào phương thức của lớp chịu trách nhiệm, không đặt ở tầng giao diện.
 
 {\small\setstretch{1.15}
 \begin{longtable}{|>{\RaggedRight\arraybackslash}p{1.2cm}|>{\RaggedRight\arraybackslash}p{6.6cm}|>{\RaggedRight\arraybackslash}p{5.6cm}|}

@@ -9,7 +9,7 @@ cd src/DeliveryManagement.App
 dotnet run
 
 # 2. Chạy ứng dụng ở chế độ bộ nhớ đệm (không ghi tệp CSV ra đĩa)
-dotnet run --memory
+dotnet run -- --memory
 
 # 3. Thực thi toàn bộ bộ kiểm thử tự động xUnit từ thư mục gốc giải pháp
 dotnet test
@@ -19,4 +19,4 @@ dotnet publish src/DeliveryManagement.App -c Release -o publish
 \end{verbatim}
 }
 
-\textbf{Lưu ý khi triển khai bản đóng gói:} Khi sao chép thư mục \texttt{publish} sang máy trạm khác để vận hành tệp thực thi \texttt{Delivery\allowbreak{}Management.\allowbreak{}exe}, cần đảm bảo tệp cấu hình \texttt{app \\settings.\allowbreak{}json} được đặt cùng thư mục với tệp chạy và môi trường đích đã cài đặt .NET 8 Runtime (hoặc biên dịch theo chế độ độc lập nền tảng bằng tham số \texttt{-r win-x64 --self-contained true}).
+\textbf{Lưu ý khi triển khai bản đóng gói:} Khi sao chép thư mục \texttt{publish} sang máy trạm khác để vận hành tệp thực thi \texttt{Delivery\allowbreak{}Management.\allowbreak{}exe}, cần đảm bảo tệp cấu hình \texttt{app\allowbreak{}settings.\allowbreak{}json} được đặt cùng thư mục với tệp chạy và môi trường đích đã cài đặt .NET 10 Runtime (hoặc biên dịch theo chế độ độc lập nền tảng bằng tham số \texttt{-r win-x64 --self-contained true}).

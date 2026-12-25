@@ -1,6 +1,6 @@
 \section{Thiết kế tầng lưu trữ (Repository và tệp CSV)}
 
-Giao diện gốc \texttt{IRepository\textless{}T, TId\textgreater{}} định nghĩa 5 thao tác chuẩn: \texttt{Save}, \texttt{GetById}, \texttt{GetAll}, \texttt{Exists} và \texttt{NextId}. Các giao diện chuyên biệt (\texttt{ITaskRepository}, \texttt{ITracking Repository}, \texttt{IPaymentRepository}, \texttt{IInvoiceRepository}) bổ sung truy vấn lọc bằng \emph{default interface method}, giúp tránh lặp mã giữa hai bản cài đặt \texttt{InMemory} và \texttt{Csv}.
+Giao diện gốc \texttt{IRepository\textless{}T, TId\textgreater{}} định nghĩa 5 thao tác chuẩn: \texttt{Save}, \texttt{GetById}, \texttt{GetAll}, \texttt{Exists} và \texttt{NextId}. Các giao diện chuyên biệt (\texttt{ITaskRepository}, \texttt{ITrackingRepository}, \texttt{IPaymentRepository}, \texttt{IInvoiceRepository}) bổ sung truy vấn lọc bằng \emph{default interface method}, giúp tránh lặp mã giữa hai bản cài đặt \texttt{InMemory} và \texttt{Csv}. Cấu trúc chi tiết 7 tệp CSV được trình bày tại Bảng~\ref{tab:csv_schema}.
 
 \begin{table}[htbp]
   \centering

@@ -4,7 +4,7 @@
 
 Ngoài cước vận chuyển cơ sở, chi phí cuối cùng của một vận đơn còn chịu tác động của các yếu tố tùy chọn phát sinh độc lập theo từng đơn hàng: phụ phí thu hộ tiền mặt (COD -- quy tắc BR3), phụ phí bảo hiểm hàng hóa giá trị cao (quy tắc BR4) và chính sách giảm giá cho khách hàng thân thiết (VIP -- quy tắc BR11). Nếu giải quyết bài toán này bằng cơ chế kế thừa tĩnh, hệ thống sẽ đối mặt với hiện tượng \textbf{bùng nổ tổ hợp lớp} (ví dụ: \texttt{Standard\allowbreak{}Cod\allowbreak{}Fee}, \texttt{Standard\allowbreak{}Cod\allowbreak{}Insurance\allowbreak{}Fee}, \texttt{Express\allowbreak{}Cod\allowbreak{}Insurance\allowbreak{}Vip\allowbreak{}Fee}...), gây mất kiểm soát cấu trúc phân cấp lớp.
 
-Mẫu thiết kế cấu trúc \textbf{Decorator} được áp dụng để cho phép gắn thêm (bọc động) các trách nhiệm tính phụ phí hoặc chiết khấu vào đối tượng \texttt{IFee\allowbreak{}Calculator} tại thời điểm chạy (runtime) dựa trên trạng thái thực tế của từng đơn hàng.
+Mẫu thiết kế cấu trúc \textbf{Decorator} (Hình~\ref{fig:decorator.drawio.png}) được áp dụng để cho phép gắn thêm (bọc động) các trách nhiệm tính phụ phí hoặc chiết khấu vào đối tượng \texttt{IFee\allowbreak{}Calculator} tại thời điểm chạy (runtime) dựa trên trạng thái thực tế của từng đơn hàng.
 
 \begin{center}
   \begin{figure}[H]

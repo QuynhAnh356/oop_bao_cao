@@ -1,8 +1,8 @@
-\section{Sơ đồ tuần tự và hoạt động (Phân hệ Khách hàng \& Tính cước)}
+\section{Sơ đồ tuần tự và hoạt động}
 
 \subsection{Sơ đồ tuần tự: Tạo đơn hàng (Use case A1)}
 
-Sơ đồ tuần tự của ca sử dụng \textbf{A1} mô tả trình tự tương tác theo thời gian giữa tác nhân Khách hàng và các đối tượng thuộc tầng giao diện, tầng dịch vụ, tầng lưu trữ và cơ chế quan sát sự kiện trong quá trình khởi tạo một vận đơn mới:
+Sơ đồ tuần tự của ca sử dụng \textbf{A1} (Hình~\ref{fig:A1.drawio.png}) mô tả trình tự tương tác theo thời gian giữa tác nhân Khách hàng và các đối tượng thuộc tầng giao diện, tầng dịch vụ, tầng lưu trữ và cơ chế quan sát sự kiện trong quá trình khởi tạo một vận đơn mới:
 
 \begin{enumerate}
   \item \textbf{Tiếp nhận yêu cầu:} Khách hàng chọn chức năng tạo đơn trên \texttt{Customer\allowbreak{}Console} và nhập đầy đủ các thông tin cần thiết. Lớp giao diện đóng gói dữ liệu vào đối tượng \texttt{Create\allowbreak{}Order\allowbreak{}Request} và gọi phương thức \texttt{Order\allowbreak{}Service.\allowbreak{}Create\allowbreak{}Order \\(request)}.
@@ -19,7 +19,7 @@ Sơ đồ tuần tự của ca sử dụng \textbf{A1} mô tả trình tự tư�
 \begin{center}
     \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{images/A1.drawio.png}
+    \includegraphics[width=0.8\textwidth]{images/a11111.drawio.png}
     \caption{Sơ đồ tuần tự ca sử dụng A1}
     \label{fig:A1.drawio.png}
     \end{figure}
@@ -27,7 +27,7 @@ Sơ đồ tuần tự của ca sử dụng \textbf{A1} mô tả trình tự tư�
 
 \subsection{Sơ đồ hoạt động: Tính cước vận chuyển (Use case A2)}
 
-Sơ đồ hoạt động mô tả luồng rẽ nhánh thuật toán bên trong phương thức \texttt{Fee\allowbreak{}Service.\allowbreak{}Build\allowbreak{}Calculator(order)} và \texttt{Calculate\allowbreak{}Fee(order)} nhằm lắp ghép động chuỗi đối tượng tính cước theo sự kết hợp của hai mẫu thiết kế \textbf{Strategy} và \textbf{Decorator}:
+Sơ đồ hoạt động (Hình~\ref{fig:A2.drawio.png}) mô tả luồng rẽ nhánh thuật toán bên trong phương thức \texttt{Fee\allowbreak{}Service.\allowbreak{}Build\allowbreak{}Calculator(order)} và \texttt{Calculate\allowbreak{}Fee(order)} nhằm lắp ghép động chuỗi đối tượng tính cước theo sự kết hợp của hai mẫu thiết kế \textbf{Strategy} và \textbf{Decorator}:
 
 \begin{enumerate}
   \item \textbf{Lựa chọn chiến lược cước cơ sở (Strategy):} Hệ thống kiểm tra thuộc tính \texttt{order.\allowbreak{}Service\allowbreak{}Type}. Nếu thuộc một trong ba gói hợp lệ (Standard, Express, SameDay), hệ thống khởi tạo lớp chiến lược tương ứng (\texttt{Standard\allowbreak{}Fee}, \texttt{Express\allowbreak{}Fee} hoặc \texttt{Same\allowbreak{}Day\allowbreak{}Fee}) với tham số cấu hình từ \texttt{App\allowbreak{}Config}. Trường hợp loại dịch vụ không nằm trong danh mục hỗ trợ, hệ thống lập tức rẽ nhánh ném ngoại lệ \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} và kết thúc luồng.

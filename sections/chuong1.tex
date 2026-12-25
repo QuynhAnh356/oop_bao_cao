@@ -4,7 +4,7 @@
 \section{Bối cảnh thực tiễn và đặt vấn đề}
 \label{sec:boicanh}
 
-Trong bối cảnh thương mại điện tử và chuỗi cung ứng bán lẻ phát triển mạnh mẽ, hoạt động giao nhận hàng hóa (logistics chặng cuối) đóng vai trò then chốt trong việc kết nối người bán với người tiêu dùng. Một quy trình giao nhận tiêu chuẩn đòi hỏi sự phối hợp chặt chẽ, liên tục và đồng bộ giữa ba nhóm tác nhân chính: khách hàng gửi (Sender), điều phối viên (Dispatcher) và nhân viên giao hàng (Shipper). Xuyên suốt vòng đời của một vận đơn, hệ thống phải xử lý đồng thời nhiều luồng nghiệp vụ phức tạp từ khâu khởi tạo đơn, định giá cước, phân công phương tiện, giám sát trạng thái di chuyển cho đến công tác thu hộ tiền mặt (COD), xuất hóa đơn và đối soát tài chính.
+Trong bối cảnh thương mại điện tử và chuỗi cung ứng bán lẻ phát triển mạnh mẽ, hoạt động giao nhận hàng hóa (logistics chặng cuối) đóng vai trò then chốt trong việc kết nối người bán với người tiêu dùng. Một quy trình giao nhận tiêu chuẩn đòi hỏi sự phối hợp chặt chẽ, liên tục và đồng bộ giữa ba nhóm tác nhân chính: khách hàng gửi (Customer), điều phối viên (Dispatcher) và nhân viên giao hàng (Shipper). Xuyên suốt vòng đời của một vận đơn, hệ thống phải xử lý đồng thời nhiều luồng nghiệp vụ phức tạp từ khâu khởi tạo đơn, định giá cước, phân công phương tiện, giám sát trạng thái di chuyển cho đến công tác thu hộ tiền mặt (COD), xuất hóa đơn và đối soát tài chính.
 
 Nếu bài toán này được vận hành bằng phương pháp thủ công hoặc xây dựng theo lối lập trình thủ tục đơn khối (gom toàn bộ logic xử lý vào một lớp hoặc một hàm duy nhất), hệ thống sẽ bộc lộ nhiều hạn chế và rủi ro nghiêm trọng:
 
@@ -48,7 +48,7 @@ Báo cáo được triển khai nhằm đạt được ba mục tiêu trọng t�
 
     \item \textbf{Thuế giá trị gia tăng (VAT) và thanh toán trả trước:} Thuế VAT được áp dụng ở mức 10\% tính trên cước vận chuyển thực tế (hoặc tính trên phí hoàn hàng bằng 50\% cước gốc đối với đơn hàng bị hoàn trả). Đối với hình thức thanh toán trả trước (\textit{Prepaid}), số tiền khách hàng cần thanh toán bằng tổng cước vận chuyển cộng với thuế VAT.
 
-    \item \textbf{Quy tắc tính toán số liệu thống kê:} Tỷ lệ giao hàng thành công trong một khoảng thời gian được xác định bằng công thức
+    \item \textbf{Quy tắc tính toán số liệu thống kê:} Tỷ lệ giao hàng thành công trong một khoảng thời gian được xác định theo công thức~\eqref{eq:tyle-thanhcong}:
     \begin{equation}
         \text{Tỷ lệ thành công} = \frac{\mathit{Delivered}}{\mathit{Delivered} + \mathit{Returned}}
         \label{eq:tyle-thanhcong}

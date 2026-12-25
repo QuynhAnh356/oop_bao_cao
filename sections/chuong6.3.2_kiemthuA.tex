@@ -15,9 +15,9 @@ Bảng~\ref{tab:unittest-20} trình bày 20 ca kiểm thử đại diện đư�
 \textbf{STT} & \textbf{Nhóm} & \textbf{Tên phương thức kiểm thử} & \textbf{Dữ liệu đầu vào} & \textbf{Kết quả mong đợi} & \textbf{Kết quả} \\
 \hline
 \endhead
-1 & A & \texttt{A1\_\allowbreak{}Create\allowbreak{}Order\allowbreak{}Tests.\allowbreak{}Success\_\allowbreak{}Saves\allowbreak{}Created\allowbreak{}Order\allowbreak{}With\allowbreak{}Fee\_\allowbreak{}And\allowbreak{}One\allowbreak{}Tracking\allowbreak{}Event} & Yêu cầu mặc định (C001, 3~kg, Standard, nội tỉnh) & Sinh mã ORD0001, trạng thái Created, cước $> 0$, tạo 01 \texttt{Tracking\allowbreak{}Event} & Pass \\
+1 & A & \texttt{A1\_\allowbreak{}Create\allowbreak{}Order\allowbreak{}Tests.\allowbreak{}Success\_\allowbreak{}Saves\allowbreak{}Created\allowbreak{}Order\_\allowbreak{}With\allowbreak{}Fee\_\allowbreak{}And\allowbreak{}One\allowbreak{}Tracking\allowbreak{}Event} & Yêu cầu mặc định (C001, 3~kg, Standard, nội tỉnh) & Sinh mã ORD0001, trạng thái Created, cước $> 0$, tạo 01 \texttt{Tracking\allowbreak{}Event} & Pass \\
 \hline
-2 & A & \texttt{A1\_\allowbreak{}Create\allowbreak{}Order\allowbreak{}Tests.\allowbreak{}Invalid\allowbreak{}Phone\_\allowbreak{}Throws\_\allowbreak{}And\allowbreak{}Saves\allowbreak{}Nothing} & Số điện thoại người nhận  & Ném \texttt{Validation\allowbreak{}Exception}, không lưu bản ghi đơn hàng nào & Pass \\
+2 & A & \texttt{A1\_\allowbreak{}Create\allowbreak{}Order\allowbreak{}Tests.\allowbreak{}Invalid\allowbreak{}Phone\_\allowbreak{}Throws\_\allowbreak{}And\allowbreak{}Saves\allowbreak{}Nothing} & Số điện thoại người nhận \texttt{\textquotedbl{}123\textquotedbl{}} & Ném \texttt{Validation\allowbreak{}Exception}, không lưu bản ghi đơn hàng nào & Pass \\
 \hline
 3 & A & \texttt{Fee\allowbreak{}Tests.\allowbreak{}BR2\_\allowbreak{}Standard\_\allowbreak{}Inter\allowbreak{}Province\_\allowbreak{}Multiplies\allowbreak{}1\_5} & 3~kg, gói Standard, liên tỉnh HCM -- Hà Nội & Cước tính bằng $(15.000 + 5.000) \times 1,5 = 30.000$ đ & Pass \\
 \hline

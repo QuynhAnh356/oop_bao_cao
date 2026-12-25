@@ -4,14 +4,14 @@ Chương này tổng kết toàn diện các kết quả đạt được của b
 
 \section{Kết quả đạt được}
 
-Sau quá trình phân tích, thiết kế, cài đặt và kiểm thử trên nền tảng C\# / .NET 8, đồ án đã hoàn thành toàn bộ các mục tiêu đề ra ban đầu và vượt mức các yêu cầu tối thiểu đối với nhóm 02 thành viên:
+Sau quá trình phân tích, thiết kế, cài đặt và kiểm thử trên nền tảng C\# / .NET 10, đồ án đã hoàn thành toàn bộ các mục tiêu đề ra ban đầu và vượt mức các yêu cầu tối thiểu đối với nhóm 02 thành viên:
 
 \begin{itemize}
   \item \textbf{Hoàn thiện đầy đủ chức năng và quy tắc nghiệp vụ:} Hệ thống hiện thực hóa trọn vẹn 10/10 ca sử dụng cốt lõi chia đều cho hai phân hệ khách hàng (A1--A5) và điều phối/giao nhận (B1--B5), đồng thời thực thi nghiêm ngặt 12/12 quy tắc nghiệp vụ (BR1--BR12) thông qua mô hình miền gồm 16 lớp thực thể và đối tượng giá trị tường minh.
 
   \item \textbf{Áp dụng thực chất tư duy và mẫu thiết kế hướng đối tượng:} Đồ án đã vận dụng hài hòa bốn nguyên lý nền tảng của lập trình hướng đối tượng (Đóng gói, Trừu tượng hóa, Kế thừa, Đa hình) cùng năm nguyên lý thiết kế SOLID. Bốn mẫu thiết kế kinh điển thuộc nhóm GoF (Strategy, Decorator, State, Observer) kết hợp cùng mẫu kiến trúc Repository được tổ chức theo kiến trúc phân tầng rõ ràng (UI $\rightarrow$ Services $\rightarrow$ Repositories $\rightarrow$ Models), giúp tách biệt hoàn toàn logic nghiệp vụ khỏi giao diện và cơ chế lưu trữ vật lý.
 
-  \item \textbf{Xây dựng bộ kiểm thử tự động có độ bao phủ cao:} Dự án kiểm thử \texttt{Delivery\allowbreak{}Management.\allowbreak{}Tests} sử dụng thư viện xUnit đạt tỷ lệ thành công tuyệt đối \textbf{120/120 ca kiểm thử} (tương ứng 98 phương thức test) trong thời gian thực thi chỉ 145~ms, bao phủ toàn diện từ tính bất biến của thực thể, máy trạng thái 10 lớp, công thức tính cước, phản ứng sự kiện bất đồng bộ, lưu trữ tệp CSV đến luồng tương tác giao diện console.
+  \item \textbf{Xây dựng bộ kiểm thử tự động có độ bao phủ cao:} Dự án kiểm thử \texttt{Delivery\allowbreak{}Management.\allowbreak{}Tests} sử dụng thư viện xUnit đạt tỷ lệ thành công tuyệt đối \textbf{120/120 ca kiểm thử} (tương ứng 98 phương thức test), bao phủ toàn diện từ tính bất biến của thực thể, máy trạng thái 10 lớp, công thức tính cước, phản ứng sự kiện đồng bộ, lưu trữ tệp CSV đến luồng tương tác giao diện console.
 
   \item \textbf{Tách biệt cấu hình động và đảm bảo an toàn dữ liệu lưu trữ:} Toàn bộ 20 ngưỡng định lượng và tham số nghiệp vụ được tách rời sang tệp cấu hình \texttt{appsettings.\allowbreak{}json} để dễ dàng thay đổi mà không cần biên dịch lại mã nguồn; cơ chế lưu trữ tệp CSV được cài đặt tuân thủ chuẩn thoát ký tự RFC 4180 và sử dụng kỹ thuật ghi qua tệp tạm (\texttt{.tmp}) trước khi đổi tên nhằm bảo vệ tính toàn vẹn dữ liệu khi phát sinh lỗi nhập/xuất đột ngột.
 \end{itemize}
@@ -49,3 +49,12 @@ Bên cạnh những kết quả đạt được, trên tinh thần đánh giá k
 
   \item \textbf{Phát triển giao diện người dùng hiện đại (Web / Mobile App):} Xây dựng hệ thống Web API bằng ASP.NET Core kết hợp giao diện Web (React/Blazor) hoặc ứng dụng di động cho nhân viên giao hàng, tái sử dụng nguyên vẹn tầng Services, Patterns và Models đã được kiểm chứng của đồ án.
 \end{itemize}
+
+\newpage
+\textbf{Link github mã nguồn:}
+
+\url{https://github.com/buingoctramanh0118-collab/OOP-CK/tree/main}
+
+\textbf{Minh chứng với AI:}
+
+\url{https://gemini.google.com/app/9266c85d126460e1?hl=vi}

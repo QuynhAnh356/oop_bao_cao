@@ -8,7 +8,7 @@ Trong hệ thống \texttt{Delivery\allowbreak{}Management}, bốn mẫu thiết
 
 Trong nghiệp vụ chuyển phát nhanh, hệ thống hỗ trợ nhiều gói dịch vụ vận chuyển khác nhau (Standard, Express, SameDay), mỗi gói áp dụng một mức giá nền riêng biệt nhưng cùng chia sẻ chung quy tắc tính phụ thu lũy tiến theo bậc khối lượng và hệ số nhân khoảng cách liên tỉnh (quy tắc BR2). Nếu tích hợp toàn bộ công thức tính toán vào một khối câu lệnh điều kiện \texttt{if/else} hoặc \texttt{switch} lớn trực tiếp bên trong lớp Order hoặc \texttt{Fee\allowbreak{}Service}, mã nguồn sẽ trở nên cồng kềnh, khó bảo trì và dễ phát sinh lỗi hồi quy mỗi khi bổ sung gói dịch vụ mới.
 
-Mẫu thiết kế hành vi \textbf{Strategy} được lựa chọn nhằm đóng gói từng thuật toán tính cước cơ sở thành một lớp độc lập, cùng tuân thủ một giao diện hợp đồng chung là \texttt{IFee\allowbreak{}Calculator}. Nhờ đó, lớp ngữ cảnh \texttt{Fee\allowbreak{}Service} chỉ tương tác thông qua interface trừu tượng mà không phụ thuộc vào chi tiết cài đặt của từng công thức cụ thể.
+Mẫu thiết kế hành vi \textbf{Strategy} (Hình~\ref{fig:strategy.drawio.png}) được lựa chọn nhằm đóng gói từng thuật toán tính cước cơ sở thành một lớp độc lập, cùng tuân thủ một giao diện hợp đồng chung là \texttt{IFee\allowbreak{}Calculator}. Nhờ đó, lớp ngữ cảnh \texttt{Fee\allowbreak{}Service} chỉ tương tác thông qua interface trừu tượng mà không phụ thuộc vào chi tiết cài đặt của từng công thức cụ thể.
 
 \begin{center}
  \begin{figure}[H]

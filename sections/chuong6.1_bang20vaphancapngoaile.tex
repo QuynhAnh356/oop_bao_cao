@@ -75,8 +75,11 @@ Nhằm tách biệt hoàn toàn các quy định định lượng nghiệp vụ 
   \item \textbf{\texttt{Data\allowbreak{}Access\allowbreak{}Exception}:} Được ném ra khi xảy ra sự cố đọc/ghi tệp CSV hoặc phân tích cú pháp tệp cấu hình JSON bị hỏng.
 \end{itemize}
 
-\begin{center}
-  \textit{(Chèn Hình 6.1: Sơ đồ phân cấp ngoại lệ hệ thống AppException tại vị trí này)}
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.78\textheight,keepaspectratio]{images/Sơ đồ phân cấp ngoại lệ AppException.drawio.png}
+    \caption{Sơ đồ phân cấp ngoại lệ AppException}
+    \label{fig:phan cap ngoai le}
+\end{figure}
 
 Nhờ gom chung về một lớp cha duy nhất \texttt{App\allowbreak{}Exception}, tầng giao diện chỉ cần triển khai hai phương thức hỗ trợ tập trung là \texttt{Console\allowbreak{}Io.\allowbreak{}Try(\allowbreak{}Action)} (bắt mọi \texttt{App\allowbreak{}Exception} và hiển thị thông báo dạng \texttt{[Lỗi] <thông điệp>}) và \texttt{Console\allowbreak{}Io.\allowbreak{}Retry<T>(\allowbreak{}Func<T>)} (bắt riêng \texttt{Validation\allowbreak{}Exception} để yêu cầu người dùng nhập lại đúng trường dữ liệu bị sai).

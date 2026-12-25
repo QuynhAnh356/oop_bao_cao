@@ -4,7 +4,7 @@
 
 \subsection{Kiến trúc phân tầng (Layered Architecture)}
 
-Hệ thống \texttt{Delivery\allowbreak{}Management} được tổ chức theo mô hình kiến trúc phân tầng gồm \textbf{4 tầng logic chính} kết hợp cùng \textbf{2 module hỗ trợ} xuyên suốt. Thiết kế này tuân thủ nguyên lý tách biệt mối quan tâm (Separation of Concerns), giúp cô lập logic nghiệp vụ khỏi chi tiết giao diện và cơ chế lưu trữ vật lý:
+Hệ thống \texttt{Delivery\allowbreak{}Management} được tổ chức theo mô hình kiến trúc phân tầng gồm \textbf{4 tầng logic chính} kết hợp cùng \textbf{2 module hỗ trợ} xuyên suốt (minh họa tại Hình~\ref{fig:phantang}). Thiết kế này tuân thủ nguyên lý tách biệt mối quan tâm (Separation of Concerns), giúp cô lập logic nghiệp vụ khỏi chi tiết giao diện và cơ chế lưu trữ vật lý:
 
 \begin{itemize}
   \item \textbf{Tầng Giao diện (UI Layer):} Đóng vai trò là lớp biên (Boundary), chịu trách nhiệm tiếp nhận yêu cầu nhập liệu từ người dùng, định dạng dữ liệu đầu ra và bắt các ngoại lệ nghiệp vụ để thông báo thân thiện. Tầng này bao gồm 3 lớp điều khiển giao diện theo từng tác nhân (\texttt{Customer\allowbreak{}Console}, \texttt{Dispatcher\allowbreak{}Console}, \texttt{Shipper\allowbreak{}Console}) và lớp tiện ích nhập/xuất dùng chung (\texttt{Console\allowbreak{}Io}, \texttt{Fmt}).
@@ -48,18 +48,18 @@ DeliveryManagement/
 ├── README.md                            # Tài liệu hướng dẫn cài đặt, chạy, test
 ├── src/
 │   └── DeliveryManagement.App/
-│       ├── DeliveryManagement.App.csproj # Cấu hình .NET 8 (Nullable, ImplicitUsings)
+│       ├── DeliveryManagement.App.csproj # Cấu hình .NET 10 (Nullable, ImplicitUsings)
 │       ├── Program.cs                   # Composition Root: khởi tạo & tiêm phụ thuộc
 │       ├── appsettings.json             # Tệp cấu hình chứa 20 tham số nghiệp vụ
-│       ├── Data/                        # Thư mục lưu trữ 7 tệp dữ liệu *.csv
+│       ├── Data/                        # Sinh 7 tệp *.csv khi chạy (repo chỉ có .gitkeep)
 │       ├── Enums/                       # 7 enum (OrderStatus, ServiceType, CustomerTier...)
 │       ├── Infrastructure/              # AppConfig, DataSeeder, Exceptions, IdGenerator, Validator
 │       ├── Models/                      # 13 lớp thực thể miền + Vehicles/ (3 lớp)
 │       ├── Patterns/                    # Cài đặt 4 mẫu thiết kế GoF
-│       │   ├── Strategy/                # IFeeCalculator, WeightBasedFee, Standard/Express/SameDayFee
-│       │   ├── Decorator/               # FeeDecorator, CodSurcharge, InsuranceSurcharge, VipDiscount
-│       │   ├── State/                   # IOrderState, BaseOrderState, 10 state, OrderStateFactory
-│       │   └── Observer/                # IOrderObserver, OrderStatusChangedEvent, 3 Listener
+│       │   ├── Strategy/                # IFeeCalculator.cs, WeightBasedFee.cs (3 lớp dịch vụ)
+│       │   ├── Decorator/               # FeeDecorator.cs, Surcharges.cs (3 lớp phụ phí/giảm giá)
+│       │   ├── State/                   # IOrderState.cs, BaseOrderState.cs, OrderStateFactory.cs, States.cs (10 lớp)
+│       │   └── Observer/                # IOrderObserver.cs (kèm Event), 3 lớp Listener
 │       ├── Repositories/                # IRepository<T,TId>, 7 interface con, Csv/, InMemory/
 │       ├── Services/                    # 7 lớp dịch vụ, OrderStatusPublisher, Dtos
 │       └── UI/                          # ConsoleIo, Fmt, Customer/Dispatcher/ShipperConsole
