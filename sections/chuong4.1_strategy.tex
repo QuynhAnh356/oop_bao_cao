@@ -1,0 +1,53 @@
+\chapter{Mẫu thiết kế}
+
+Trong hệ thống \texttt{Delivery\allowbreak{}Management}, bốn mẫu thiết kế hướng đối tượng kinh điển thuộc nhóm GoF (\textit{Gang of Four}) được tổ chức tập trung tại không gian tên \texttt{Patterns/} (Strategy, Decorator, State, Observer), kết hợp cùng một mẫu kiến trúc tầng dữ liệu là \textbf{Repository} đặt tại \texttt{Repositories/}. Về mặt phân loại thiết kế, cần lưu ý rằng hai phương thức khởi tạo tĩnh là \texttt{Order\allowbreak{}State\allowbreak{}Factory.\allowbreak{}For(Order\allowbreak{}Status)} và \texttt{Fee\allowbreak{}Service.\allowbreak{}Build\allowbreak{}Calculator(Order)} đóng vai trò là \textbf{Simple Factory} (sử dụng cấu trúc \texttt{Dictionary} hoặc \texttt{switch} để ánh xạ và trả về đối tượng cài đặt tương ứng), không phải mẫu \textit{Factory Method} của GoF do không tồn tại cây kế thừa lớp khởi tạo (Creator) ghi đè phương thức tạo đối tượng.
+
+\section{Mẫu Strategy: Tính cước cơ sở theo loại dịch vụ}
+
+\subsection{Vấn đề đặt ra và lý do lựa chọn}
+
+Trong nghiệp vụ chuyển phát nhanh, hệ thống hỗ trợ nhiều gói dịch vụ vận chuyển khác nhau (Standard, Express, SameDay), mỗi gói áp dụng một mức giá nền riêng biệt nhưng cùng chia sẻ chung quy tắc tính phụ thu lũy tiến theo bậc khối lượng và hệ số nhân khoảng cách liên tỉnh (quy tắc BR2). Nếu tích hợp toàn bộ công thức tính toán vào một khối câu lệnh điều kiện \texttt{if/else} hoặc \texttt{switch} lớn trực tiếp bên trong lớp Order hoặc \texttt{Fee\allowbreak{}Service}, mã nguồn sẽ trở nên cồng kềnh, khó bảo trì và dễ phát sinh lỗi hồi quy mỗi khi bổ sung gói dịch vụ mới.
+
+Mẫu thiết kế hành vi \textbf{Strategy} được lựa chọn nhằm đóng gói từng thuật toán tính cước cơ sở thành một lớp độc lập, cùng tuân thủ một giao diện hợp đồng chung là \texttt{IFee\allowbreak{}Calculator}. Nhờ đó, lớp ngữ cảnh \texttt{Fee\allowbreak{}Service} chỉ tương tác thông qua interface trừu tượng mà không phụ thuộc vào chi tiết cài đặt của từng công thức cụ thể.
+
+\begin{center}
+ \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/strategy.drawio.png}
+    \caption{Sơ đồ lớp mẫu Strategy}
+    \label{fig:strategy.drawio.png}
+    \end{figure}
+\end{center}
+
+\subsection{Vai trò các thành phần trong mã nguồn}
+
+Cấu trúc cài đặt mẫu Strategy được phân rã thành các thành phần với trách nhiệm cụ thể tại Bảng~\ref{tab:strategy}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{2.5cm}|>{\RaggedRight\arraybackslash}p{3.9cm}|>{\RaggedRight\arraybackslash}p{7.2cm}|}
+\caption{Phân tích vai trò các lớp trong mẫu thiết kế Strategy}\label{tab:strategy}\\
+\hline
+\textbf{Vai trò GoF} & \textbf{Lớp / Interface trong code} & \textbf{Trách nhiệm thiết kế} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Vai trò GoF} & \textbf{Lớp / Interface trong code} & \textbf{Trách nhiệm thiết kế} \\
+\hline
+\endhead
+\textbf{Strategy} & \texttt{IFee\allowbreak{}Calculator} & Định nghĩa hợp đồng giao diện chung với phương thức \texttt{Calculate(Order): decimal}. \\
+\hline
+\textbf{Abstract Strategy} & \texttt{Weight\allowbreak{}Based\allowbreak{}Fee} & Lớp trừu tượng cài đặt công thức tính cước cơ sở dùng chung theo quy tắc BR2: $(\text{BasePrice} + \text{WeightSurcharge}) \times \text{RegionMultiplier}$. \\
+\hline
+\textbf{Concrete Strategy} & \texttt{Standard\allowbreak{}Fee}, \texttt{Express\allowbreak{}Fee}, \texttt{Same\allowbreak{}Day\allowbreak{}Fee} & Các lớp chiến lược cụ thể kế thừa \texttt{Weight\allowbreak{}Based\allowbreak{}Fee}, ghi đè thuộc tính \texttt{Base\allowbreak{}Price} bằng giá trị cấu hình tương ứng từ \texttt{App\allowbreak{}Config}. \\
+\hline
+\textbf{Context} & \texttt{Fee\allowbreak{}Service} & Tiếp nhận thực thể Order, lựa chọn chiến lược tính cước phù hợp thông qua \texttt{Build\allowbreak{}Calculator} và kích hoạt tính toán. \\
+\hline
+\end{longtable}}
+
+\subsection{Đánh giá ưu điểm và hạn chế}
+
+\begin{itemize}
+  \item \textbf{Ưu điểm:} Tách bạch hoàn toàn phần công thức tính toán bất biến (phụ thu khối lượng, hệ số liên tỉnh) khỏi dữ liệu giá nền biến đổi theo từng gói dịch vụ. Việc đưa phần logic chung lên lớp trừu tượng \texttt{Weight\allowbreak{}Based\allowbreak{}Fee} giúp loại bỏ triệt để sự trùng lặp mã nguồn (tuân thủ nguyên lý DRY).
+
+  \item \textbf{Hạn chế:} Ở phiên bản hiện tại, ba lớp chiến lược con chỉ khác nhau duy nhất ở giá trị thuộc tính \texttt{Base\allowbreak{}Price}. Bên cạnh đó, cơ chế lựa chọn chiến lược bên trong \texttt{Fee\allowbreak{}Service.\allowbreak{}Build\allowbreak{}Calculator} vẫn sử dụng câu lệnh \texttt{switch} trên kiểu liệt kê \texttt{Service\allowbreak{}Type}, dẫn đến việc khi bổ sung một dịch vụ mới vẫn phải chỉnh sửa đồng thời enum \texttt{Service\allowbreak{}Type}, tệp cấu hình \texttt{App\allowbreak{}Config}, nhánh \texttt{switch} và trình đơn giao diện console.
+\end{itemize}

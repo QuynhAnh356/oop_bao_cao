@@ -1,0 +1,22 @@
+\section{Đóng gói và hướng dẫn triển khai}
+
+Hệ thống cung cấp đầy đủ các kịch bản dòng lệnh thông qua công cụ .NET CLI phục vụ các mục đích vận hành lưu trữ thực tế, chạy thử nghiệm trên bộ nhớ đệm, kiểm thử tự động và đóng gói bản phát hành độc lập:
+
+{\setstretch{1.0}\fontsize{9pt}{11pt}\selectfont
+\begin{verbatim}
+# 1. Chạy ứng dụng ở chế độ lưu trữ bền vững vào thư mục Data/*.csv
+cd src/DeliveryManagement.App
+dotnet run
+
+# 2. Chạy ứng dụng ở chế độ bộ nhớ đệm (không ghi tệp CSV ra đĩa)
+dotnet run --memory
+
+# 3. Thực thi toàn bộ bộ kiểm thử tự động xUnit từ thư mục gốc giải pháp
+dotnet test
+
+# 4. Đóng gói bản phát hành tối ưu (Release) ra thư mục publish
+dotnet publish src/DeliveryManagement.App -c Release -o publish
+\end{verbatim}
+}
+
+\textbf{Lưu ý khi triển khai bản đóng gói:} Khi sao chép thư mục \texttt{publish} sang máy trạm khác để vận hành tệp thực thi \texttt{Delivery\allowbreak{}Management.\allowbreak{}exe}, cần đảm bảo tệp cấu hình \texttt{appsettings.\allowbreak{}json} được đặt cùng thư mục với tệp chạy và môi trường đích đã cài đặt .NET 8 Runtime (hoặc biên dịch theo chế độ độc lập nền tảng bằng tham số \texttt{-r win-x64 --self-contained true}).

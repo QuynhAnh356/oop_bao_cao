@@ -1,0 +1,28 @@
+\section{Khởi tạo dữ liệu mẫu (\texttt{DataSeeder})}
+
+Nhằm phục vụ quá trình chạy thử nghiệm và trình diễn hệ thống ngay sau khi khởi động, lớp \texttt{Data\allowbreak{}Seeder} thông qua phương thức \texttt{Seed\allowbreak{}If\allowbreak{}Empty()} sẽ tự động nạp bộ dữ liệu mẫu khởi tạo khi kho lưu trữ khách hàng hoặc nhân viên giao hàng đang trống. Chi tiết các bản ghi mẫu được trình bày tại Bảng~\ref{tab:dataseeder}.
+
+{\setlength{\tabcolsep}{4pt}
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{1.9cm}|>{\RaggedRight\arraybackslash}p{1.4cm}|>{\RaggedRight\arraybackslash}p{2.6cm}|>{\RaggedRight\arraybackslash}p{2.3cm}|>{\RaggedRight\arraybackslash}p{5.2cm}|}
+\caption{Danh sách dữ liệu mẫu được khởi tạo tự động bởi \texttt{DataSeeder}}\label{tab:dataseeder}\\
+\hline
+\textbf{Loại thực thể} & \textbf{Mã định danh} & \textbf{Họ và tên} & \textbf{Số điện thoại} & \textbf{Thông tin chi tiết nghiệp vụ} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Loại thực thể} & \textbf{Mã định danh} & \textbf{Họ và tên} & \textbf{Số điện thoại} & \textbf{Thông tin chi tiết nghiệp vụ} \\
+\hline
+\endhead
+\textbf{Customer} & C001 & Nguyễn Văn An & 0901234567 & Hạng Regular (Khách thường); Địa chỉ: 12 Lê Lợi, Bến Nghé, Quận 1, Hồ Chí Minh \\
+\hline
+\textbf{Customer} & C002 & Trần Thị Bình & 0912345678 & Hạng Vip (Giảm 10\% cước); Địa chỉ: 45 Trần Phú, Hải Châu 1, Hải Châu, Đà Nẵng \\
+\hline
+\textbf{Shipper} & S001 & Lê Văn Cường & 0923456789 & Phương tiện Motorbike (Biển số 59X1-123.45, tải trọng 30~kg), trạng thái Active, tối đa 15 đơn \\
+\hline
+\textbf{Shipper} & S002 & Phạm Văn Dũng & 0934567890 & Phương tiện Van (Biển số 51C-678.90, tải trọng 500~kg), trạng thái Active, tối đa 15 đơn \\
+\hline
+\textbf{Shipper} & S003 & Hoàng Thị Em & 0945678901 & Phương tiện Motorbike (Biển số 59X2-222.22, tải trọng 30~kg), trạng thái OffDuty, tối đa 15 đơn \\
+\hline
+\end{longtable}}
+}

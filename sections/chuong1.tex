@@ -1,0 +1,69 @@
+\chapter{Tổng quan đề tài}
+\label{chap:tongquan}
+
+\section{Bối cảnh thực tiễn và đặt vấn đề}
+\label{sec:boicanh}
+
+Trong bối cảnh thương mại điện tử và chuỗi cung ứng bán lẻ phát triển mạnh mẽ, hoạt động giao nhận hàng hóa (logistics chặng cuối) đóng vai trò then chốt trong việc kết nối người bán với người tiêu dùng. Một quy trình giao nhận tiêu chuẩn đòi hỏi sự phối hợp chặt chẽ, liên tục và đồng bộ giữa ba nhóm tác nhân chính: khách hàng gửi (Sender), điều phối viên (Dispatcher) và nhân viên giao hàng (Shipper). Xuyên suốt vòng đời của một vận đơn, hệ thống phải xử lý đồng thời nhiều luồng nghiệp vụ phức tạp từ khâu khởi tạo đơn, định giá cước, phân công phương tiện, giám sát trạng thái di chuyển cho đến công tác thu hộ tiền mặt (COD), xuất hóa đơn và đối soát tài chính.
+
+Nếu bài toán này được vận hành bằng phương pháp thủ công hoặc xây dựng theo lối lập trình thủ tục đơn khối (gom toàn bộ logic xử lý vào một lớp hoặc một hàm duy nhất), hệ thống sẽ bộc lộ nhiều hạn chế và rủi ro nghiêm trọng:
+
+\begin{itemize}
+    \item \textbf{Sai lệch và thiếu linh hoạt trong bài toán tính cước:} Cước phí vận chuyển chịu sự chi phối của nhiều tham số biến động như gói dịch vụ (tiêu chuẩn, nhanh, hỏa tốc trong ngày), biểu giá lũy tiến theo bậc khối lượng, hệ số khoảng cách địa lý (nội tỉnh hay liên tỉnh), phụ phí thu hộ (COD), phí bảo hiểm hàng hóa giá trị cao và chính sách chiết khấu cho khách hàng thân thiết (VIP). Việc phân tán các công thức này vào nhiều câu lệnh điều kiện lồng nhau khiến mã nguồn khó kiểm soát, dễ sai sót khi cập nhật biểu phí và vi phạm nguyên lý đóng-mở trong thiết kế phần mềm.
+
+    \item \textbf{Mất kiểm soát vòng đời trạng thái đơn hàng:} Một đơn hàng phải tuân thủ nghiêm ngặt trình tự chuyển đổi trạng thái hợp lệ. Nếu thiếu cơ chế kiểm soát chặt chẽ, hệ thống rất dễ phát sinh các thao tác phi logic như: cho phép khách hàng hủy đơn sau khi nhân viên giao hàng đã lấy hàng rời khỏi kho, cập nhật trạng thái giao thành công đối với đơn chưa được phân công, hoặc tiếp tục tái giao hàng khi đơn đã vượt quá số lần giao thất bại tối đa cho phép.
+
+    \item \textbf{Rủi ro quá tải năng lực vận hành của nhân viên giao hàng:} Mỗi nhân viên giao hàng sử dụng một loại phương tiện đặc thù (xe máy hoặc xe tải nhỏ) với giới hạn tải trọng vật lý và giới hạn số lượng đơn hàng xử lý đồng thời khác nhau. Nếu thiếu cơ chế ràng buộc tự động tại thời điểm điều phối, hệ thống có thể phân công kiện hàng vượt quá tải trọng cho phép của phương tiện hoặc giao việc cho nhân viên đang trong trạng thái nghỉ làm việc.
+
+    \item \textbf{Xung đột và thiếu nhất quán giữa dữ liệu vận hành và dữ liệu tài chính:} Các sự kiện thay đổi trạng thái vận đơn luôn kéo theo các hệ quả về mặt lưu vết hành trình và hạch toán kế toán. Khi hai luồng nghiệp vụ này bị gắn kết cứng với nhau, hệ thống dễ gặp tình trạng mất dấu lịch sử vận chuyển, thu hộ tiền mặt trùng lặp, xuất hóa đơn nhiều lần cho cùng một vận đơn hoặc đối soát nhầm các khoản tiền chưa thực thu.
+\end{itemize}
+
+Xuất phát từ những yêu cầu thực tiễn và thách thức kỹ thuật nêu trên, đề tài \textbf{\enquote{Xây dựng Hệ thống Quản lý Giao hàng (DeliveryManagement)}} được thực hiện hướng tới việc mô phỏng trọn vẹn vòng đời nghiệp vụ của một vận đơn thông qua ứng dụng giao diện dòng lệnh (Console Application), tập trung giải quyết các bài toán cốt lõi bằng kiến trúc phân tầng rõ ràng, mô hình hóa hướng đối tượng chặt chẽ, kết hợp các mẫu thiết kế (Design Patterns) và hệ thống kiểm thử tự động toàn diện.
+
+\section{Mục tiêu, phạm vi và các giả định nghiệp vụ}
+\label{sec:muctieu-phamvi}
+
+\subsection{Mục tiêu của đề tài}
+\label{subsec:muctieu}
+
+Báo cáo được triển khai nhằm đạt được ba mục tiêu trọng tâm về mặt nghiệp vụ và kỹ thuật phần mềm:
+
+\begin{itemize}
+    \item \textbf{Hoàn thiện đầy đủ chức năng và quy tắc nghiệp vụ:} Xây dựng hệ thống đáp ứng trọn vẹn 10 ca sử dụng (Use Case) cốt lõi chia đều cho hai phân hệ khách hàng (A1--A5) và điều phối/giao nhận (B1--B5), đồng thời thực thi nghiêm ngặt 12 quy tắc nghiệp vụ (BR1--BR12) xuyên suốt từ tầng thực thể đến tầng dịch vụ.
+
+    \item \textbf{Vận dụng tư duy và mẫu thiết kế hướng đối tượng:} Hiện thực hóa đầy đủ 4 nguyên lý nền tảng của lập trình hướng đối tượng (Đóng gói, Trừu tượng hóa, Kế thừa, Đa hình) cùng bộ nguyên lý thiết kế SOLID. Áp dụng linh hoạt 4 mẫu thiết kế Strategy, Decorator, State, Observer kết hợp với mẫu kiến trúc Repository để giải quyết các bài toán biến đổi thuật toán, quản lý trạng thái và giao tiếp hướng sự kiện.
+
+    \item \textbf{Tổ chức kiến trúc tách biệt, dễ bảo trì và kiểm thử:} Phân tách rõ ràng hệ thống thành 4 tầng chức năng độc lập (UI, Services, Repositories, Models) nhằm giảm thiểu sự phụ thuộc chéo. Kiến trúc này cho phép dễ dàng hoán đổi cơ chế lưu trữ dữ liệu (giữa tệp CSV trên đĩa cứng và bộ nhớ đệm InMemory) mà không làm ảnh hưởng đến logic nghiệp vụ, đồng thời tạo điều kiện thuận lợi cho việc triển khai bộ kiểm thử đơn vị tự động (Unit Test) với độ bao phủ cao.
+\end{itemize}
+
+\subsection{Phạm vi và các giả định nghiệp vụ}
+\label{subsec:phamvi}
+
+Để đảm bảo tính nhất quán trong quá trình phân tích, thiết kế và kiểm thử, hệ thống được xây dựng dựa trên phạm vi và các giả định nghiệp vụ cụ thể sau:
+
+\begin{enumerate}
+    \item \textbf{Biểu giá cước nền theo gói dịch vụ:} Hệ thống hỗ trợ ba gói dịch vụ vận chuyển với mức giá cơ sở cố định: Giao tiêu chuẩn (\textit{Standard}) là 15.000đ, Giao nhanh (\textit{Express}) là 25.000đ, và Giao trong ngày (\textit{SameDay}) là 40.000đ.
+
+    \item \textbf{Phụ thu khối lượng và hệ số vùng địa lý:} Cước phí được cộng thêm phụ thu theo 5 bậc khối lượng kiện hàng: dưới hoặc bằng 2~kg (+0đ), trên 2~kg đến 5~kg (+5.000đ), trên 5~kg đến 10~kg (+12.000đ), trên 10~kg đến 20~kg (+25.000đ), và trên 20~kg đến tối đa 50~kg (+50.000đ). Đối với các đơn hàng giao liên tỉnh (khác tỉnh/thành phố giữa điểm lấy và điểm giao), tổng cước cơ sở được nhân với hệ số 1,5.
+
+    \item \textbf{Thuế giá trị gia tăng (VAT) và thanh toán trả trước:} Thuế VAT được áp dụng ở mức 10\% tính trên cước vận chuyển thực tế (hoặc tính trên phí hoàn hàng bằng 50\% cước gốc đối với đơn hàng bị hoàn trả). Đối với hình thức thanh toán trả trước (\textit{Prepaid}), số tiền khách hàng cần thanh toán bằng tổng cước vận chuyển cộng với thuế VAT.
+
+    \item \textbf{Quy tắc tính toán số liệu thống kê:} Tỷ lệ giao hàng thành công trong một khoảng thời gian được xác định bằng công thức
+    \begin{equation}
+        \text{Tỷ lệ thành công} = \frac{\mathit{Delivered}}{\mathit{Delivered} + \mathit{Returned}}
+        \label{eq:tyle-thanhcong}
+    \end{equation}
+    (trả về $0$ nếu chưa có đơn hàng nào đi đến trạng thái kết thúc này). Tổng doanh thu cước phí thống kê chỉ tính trên các đơn hàng hợp lệ và loại trừ hoàn toàn các đơn đã bị hủy (\textit{Cancelled}).
+
+    \item \textbf{Mô hình hóa 10 trạng thái vòng đời đơn hàng:} Vòng đời của một đơn hàng được phân rã tường minh thành 10 trạng thái độc lập, trong đó 3 trạng thái kết thúc (\textit{Delivered}, \textit{Returned}, \textit{Cancelled}) được cài đặt thành các lớp trạng thái riêng biệt để ngăn chặn mọi hành vi chuyển đổi tiếp theo.
+
+    \item \textbf{Bổ sung thao tác chuyển tiếp trung gian:} Nhằm đảm bảo máy trạng thái vận hành qua đầy đủ các giai đoạn thực tế như trung chuyển (\textit{InTransit}), xuất phát đi giao (\textit{OutForDelivery}) và tái giao hàng (\textit{Redeliver}), lớp dịch vụ \texttt{DeliveryService} cung cấp bổ sung các phương thức điều khiển tương ứng (\texttt{StartTransit}, \texttt{StartOutForDelivery}, \texttt{Redeliver}).
+
+    \item \textbf{Cơ chế định danh và phân quyền truy cập:} Khách hàng và nhân viên giao hàng đăng nhập vào phân hệ tương ứng thông qua mã định danh duy nhất (không sử dụng mật khẩu); phân hệ điều phối viên được truy cập trực tiếp từ trình đơn chính của ứng dụng.
+
+    \item \textbf{Bảo mật dữ liệu theo quyền sở hữu:} Hệ thống áp dụng cơ chế cô lập dữ liệu nghiêm ngặt: khách hàng chỉ được phép tra cứu hành trình, thanh toán, xem hóa đơn hoặc hủy đối với các đơn hàng do chính mình khởi tạo. Mọi nỗ lực truy xuất đơn hàng thuộc về khách hàng khác đều bị từ chối bằng thông báo lỗi chung (\textit{\enquote{Không tìm thấy đơn hàng\ldots}}) nhằm tránh làm rò rỉ thông tin về sự tồn tại của mã vận đơn; đồng thời giao diện khách hàng không hiển thị danh sách toàn bộ khách hàng trong hệ thống.
+
+    \item \textbf{Cơ chế phục hồi nhập liệu tại giao diện:} Khi người dùng nhập sai định dạng ở một trường thông tin cụ thể (như số điện thoại, khối lượng kiện hàng, địa chỉ), giao diện chỉ yêu cầu nhập lại đúng trường dữ liệu bị lỗi thông qua cơ chế \texttt{ConsoleIo.Retry}, tránh gây phiền hà khi phải nhập lại toàn bộ biểu mẫu.
+
+    \item \textbf{Giới hạn về hạ tầng tích hợp:} Hệ thống tập trung vào kiến trúc phần mềm hướng đối tượng thuần túy nên không tích hợp cổng thanh toán trực tuyến thực tế, không sử dụng hệ quản trị cơ sở dữ liệu độc lập và không xây dựng giao diện đồ họa/web. Dữ liệu vận hành được lưu trữ bền vững mặc định thông qua hệ thống các tệp CSV đặt trong thư mục \texttt{Data}.
+\end{enumerate}

@@ -1,0 +1,40 @@
+\section{Mẫu Observer: Xử lý đồng bộ các phản ứng hướng sự kiện}
+
+\subsection{Vấn đề đặt ra và lý do lựa chọn}
+
+Mỗi khi trạng thái của một đơn hàng thay đổi, nhiều phân hệ nghiệp vụ khác nhau cần được kích hoạt đồng thời: phân hệ theo dõi cần ghi nhận dấu vết lịch sử (\texttt{Tracking\allowbreak{}Logger}), phân hệ tài chính cần tự động thu tiền COD và xuất hóa đơn (\texttt{Billing\allowbreak{}Listener}), và phân hệ điều phối cần giải phóng tải trọng phương tiện cho shipper cũng như đóng nhiệm vụ (\texttt{Shipper\allowbreak{}Load\allowbreak{}Listener}). Nếu các dịch vụ cốt lõi như \texttt{Order\allowbreak{}Service} hay \texttt{Delivery\allowbreak{}Service} gọi trực tiếp cả ba lớp xử lý này, sự phụ thuộc chéo giữa các module của hai thành viên phát triển sẽ trở nên chặt chẽ, vi phạm nguyên lý đơn trách nhiệm.
+
+Mẫu thiết kế hành vi \textbf{Observer} được triển khai nhằm thiết lập cơ chế giao tiếp hướng sự kiện lỏng lẻo (loose coupling). Tầng dịch vụ chỉ đóng vai trò phát thông báo qua \texttt{Order\allowbreak{}Status\allowbreak{}Publisher.\allowbreak{}Publish(...)} mà không cần quan tâm có bao nhiêu bộ lắng nghe đang theo dõi sự kiện đó.
+
+\begin{center}
+  \textit{(Chèn Hình 4.4: Sơ đồ lớp mẫu Observer tại vị trí này)}
+\end{center}
+
+\subsection{Vai trò các thành phần trong mã nguồn}
+
+Cấu trúc cơ chế phát và nhận sự kiện thay đổi trạng thái được mô tả tại Bảng~\ref{tab:observer}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{2.4cm}|>{\RaggedRight\arraybackslash}p{4.3cm}|>{\RaggedRight\arraybackslash}p{6.9cm}|}
+\caption{Phân tích vai trò các lớp trong mẫu thiết kế Observer}\label{tab:observer}\\
+\hline
+\textbf{Vai trò GoF} & \textbf{Lớp / Interface trong code} & \textbf{Trách nhiệm thiết kế} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Vai trò GoF} & \textbf{Lớp / Interface trong code} & \textbf{Trách nhiệm thiết kế} \\
+\hline
+\endhead
+\textbf{Subject} & \texttt{Order\allowbreak{}Status\allowbreak{}Publisher} & Quản lý danh sách các đối tượng đăng ký (\texttt{Subscribe/\allowbreak{}Unsubscribe}) và phát sự kiện đồng bộ tới từng bộ lắng nghe. \\
+\hline
+\textbf{Observer} & \texttt{IOrder\allowbreak{}Observer} & Giao diện hẹp (tuân thủ ISP) chỉ định nghĩa duy nhất một phương thức \texttt{On\allowbreak{}Status\allowbreak{}Changed(\allowbreak{}Order\allowbreak{}Status\allowbreak{}Changed\allowbreak{}Event)}. \\
+\hline
+\textbf{Event Payload} & \texttt{Order\allowbreak{}Status\allowbreak{}Changed\allowbreak{}Event} & Kiểu dữ liệu bất biến (\texttt{record}) đóng gói đầy đủ ngữ cảnh sự kiện: Order, From, To, Note, At. \\
+\hline
+\textbf{Concrete Observer} & \texttt{Tracking\allowbreak{}Logger} & Lắng nghe mọi sự kiện chuyển trạng thái để khởi tạo và lưu trữ 01 bản ghi \texttt{Tracking\allowbreak{}Event}. \\
+\hline
+\textbf{Concrete Observer} & \texttt{Billing\allowbreak{}Listener} & Lắng nghe trạng thái Delivered (tự động thu COD nếu có và xuất hóa đơn) và Returned (xuất hóa đơn phí hoàn 50\%). \\
+\hline
+\textbf{Concrete Observer} & \texttt{Shipper\allowbreak{}Load\allowbreak{}Listener} & Lắng nghe các trạng thái kết thúc (Delivered, Returned, Cancelled) để giải phóng tải trọng shipper và đóng \texttt{Delivery\allowbreak{}Task}. \\
+\hline
+\end{longtable}}

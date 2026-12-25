@@ -1,0 +1,66 @@
+\chapter{Thiết kế hệ thống}
+
+\section{Kiến trúc phân tầng và cấu trúc thư mục}
+
+\subsection{Kiến trúc phân tầng (Layered Architecture)}
+
+Hệ thống \texttt{Delivery\allowbreak{}Management} được tổ chức theo mô hình kiến trúc phân tầng gồm \textbf{4 tầng logic chính} kết hợp cùng \textbf{2 module hỗ trợ} xuyên suốt. Thiết kế này tuân thủ nguyên lý tách biệt mối quan tâm (Separation of Concerns), giúp cô lập logic nghiệp vụ khỏi chi tiết giao diện và cơ chế lưu trữ vật lý:
+
+\begin{itemize}
+  \item \textbf{Tầng Giao diện (UI Layer):} Đóng vai trò là lớp biên (Boundary), chịu trách nhiệm tiếp nhận yêu cầu nhập liệu từ người dùng, định dạng dữ liệu đầu ra và bắt các ngoại lệ nghiệp vụ để thông báo thân thiện. Tầng này bao gồm 3 lớp điều khiển giao diện theo từng tác nhân (\texttt{Customer\allowbreak{}Console}, \texttt{Dispatcher\allowbreak{}Console}, \texttt{Shipper\allowbreak{}Console}) và lớp tiện ích nhập/xuất dùng chung (\texttt{Console\allowbreak{}Io}, \texttt{Fmt}).
+
+  \item \textbf{Tầng Dịch vụ (Services Layer):} Đóng vai trò điều phối luồng xử lý của các ca sử dụng (Use Case), thực thi các quy tắc nghiệp vụ cấp hệ thống, điều phối giao dịch giữa các kho dữ liệu và phát sự kiện khi trạng thái đơn hàng thay đổi. Tầng này gồm 7 lớp dịch vụ chuyên biệt (\texttt{Order\allowbreak{}Service}, \texttt{Fee\allowbreak{}Service}, \texttt{Tracking\allowbreak{}Service}, \texttt{Billing\allowbreak{}Service}, \texttt{Dispatch\allowbreak{}Service}, \texttt{Delivery\allowbreak{}Service}, \texttt{Report\allowbreak{}Service}) cùng bộ phát sự kiện \texttt{Order\allowbreak{}Status\allowbreak{}Publisher}.
+
+  \item \textbf{Tầng Lưu trữ (Repositories Layer):} Cung cấp cơ chế trừu tượng hóa việc truy xuất và lưu trữ dữ liệu thông qua interface tổng quát \texttt{IRepository<T, TId>} và 7 interface chuyên biệt cho từng thực thể. Tầng này cài đặt song song hai chiến lược lưu trữ là bộ nhớ đệm (\texttt{InMemory/}) phục vụ kiểm thử nhanh và tệp văn bản (\texttt{Csv/}) phục vụ lưu trữ bền vững.
+
+  \item \textbf{Tầng Mô hình Miền (Models Layer):} Chứa 16 lớp thực thể/đối tượng giá trị (Order, Customer, Shipper, Parcel, Address, Vehicle, \texttt{Delivery\allowbreak{}Task}, Payment, Invoice...) và các kiểu liệt kê (\texttt{Enums/}). Đây là tầng trung tâm, đóng gói trực tiếp dữ liệu và các quy tắc bất biến cốt lõi của bài toán.
+
+  \item \textbf{Hai module hỗ trợ (\texttt{Patterns/} và \texttt{Infrastructure/}):} Module \texttt{Patterns/} tập trung bộ 4 mẫu thiết kế hướng đối tượng thuộc nhóm GoF (Strategy, Decorator, State, Observer). Module \texttt{Infrastructure/} cung cấp các thành phần hạ tầng kỹ thuật gồm bộ nạp cấu hình (\texttt{App\allowbreak{}Config}), trình khởi tạo dữ liệu mẫu (\texttt{Data\allowbreak{}Seeder}), hệ thống phân cấp ngoại lệ (\texttt{App\allowbreak{}Exception}), trình sinh mã định danh (\texttt{Id\allowbreak{}Generator}) và bộ kiểm tra hợp lệ (\texttt{Validator}).
+
+  \item \textbf{Điểm lắp ráp phụ thuộc (\texttt{Program.\allowbreak{}cs} -- Composition Root):} Là nơi duy nhất trong toàn bộ ứng dụng thực hiện việc khởi tạo các đối tượng cụ thể, lựa chọn cơ chế lưu trữ (\texttt{Csv*} hoặc \texttt{InMemory*} thông qua tham số dòng lệnh \texttt{--memory}), đăng ký các bộ lắng nghe sự kiện (\texttt{IOrder\allowbreak{}Observer}) và tiêm phụ thuộc (Dependency Injection) vào các tầng dịch vụ và giao diện.
+\end{itemize}
+
+\begin{center}
+  \textit{(Chèn Hình 3.1: Sơ đồ kiến trúc phân tầng và chiều phụ thuộc thực tế trong mã nguồn tại vị trí này)}
+\end{center}
+
+\textbf{Đánh giá kỹ thuật về chiều phụ thuộc trong mã nguồn:} Về mặt lý thuyết, kiến trúc phân tầng hướng tới luồng phụ thuộc một chiều từ trên xuống (UI $\rightarrow$ Services $\rightarrow$ Repositories $\rightarrow$ Models). Tuy nhiên, trong quá trình tổ chức mã nguồn thực tế, do nhóm gom toàn bộ 4 mẫu thiết kế GoF vào cùng một không gian tên (namespace) \texttt{Patterns/} để thuận tiện cho việc tra cứu và đối chiếu, hệ thống phát sinh hai liên kết phụ thuộc chéo mức namespace:
+
+\begin{enumerate}
+  \item \textbf{Giữa \texttt{Models} và \texttt{Patterns.\allowbreak{}State}:} Lớp \texttt{Models.\allowbreak{}Order} nắm giữ tham chiếu giao diện \texttt{IOrder\allowbreak{}State \_state} và gọi \texttt{Order\allowbreak{}State\allowbreak{}Factory.\allowbreak{}For(...)} thuộc \texttt{Patterns.\allowbreak{}State}; ngược lại, các lớp trạng thái trong \texttt{Patterns.\allowbreak{}State} nhận đối tượng Order làm tham số để gọi phương thức nội bộ \texttt{order.\allowbreak{}Transition\allowbreak{}To(...)}.
+
+  \item \textbf{Giữa \texttt{Patterns.\allowbreak{}Observer} và \texttt{Services}:} Lớp lắng nghe \texttt{Patterns.\allowbreak{}Observer.\allowbreak{}Billing\allowbreak{}Listener} gọi trực tiếp các phương thức \texttt{Collect\allowbreak{}Cod} và \texttt{Issue\allowbreak{}Invoice} của \texttt{Services.\allowbreak{}Billing\allowbreak{}Service}, trong khi tầng Services lại phụ thuộc vào giao diện \texttt{Patterns.\allowbreak{}Observer.\allowbreak{}IOrder\allowbreak{}Observer}.
+\end{enumerate}
+
+Nếu yêu cầu tính một chiều tuyệt đối về mặt kiến trúc, có thể di chuyển \texttt{IOrder\allowbreak{}State} cùng các lớp trạng thái vào trong namespace \texttt{Models} và tách một giao diện trung gian \texttt{IBilling\allowbreak{}Handler} cho \texttt{Billing\allowbreak{}Listener}. Trong phạm vi đồ án hiện tại, sự đánh đổi này được chấp nhận có kiểm soát nhằm giữ trọn vẹn cấu trúc thư mục mẫu thiết kế.
+
+\subsection{Cấu trúc tổ chức thư mục dự án}
+
+Toàn bộ giải pháp phần mềm (\texttt{Delivery\allowbreak{}Management.\allowbreak{}sln}) được phân chia thành hai dự án độc lập là ứng dụng chính (\texttt{Delivery\allowbreak{}Management.\allowbreak{}App}) và bộ kiểm thử tự động (\texttt{Delivery\allowbreak{}Management.\allowbreak{}Tests}) với cấu trúc thư mục cụ thể như sau:
+
+{\setstretch{1.0}\fontsize{7.2pt}{8.8pt}\selectfont
+\begin{verbatim}
+DeliveryManagement/
+├── DeliveryManagement.sln               # Tệp giải pháp Visual Studio / .NET
+├── README.md                            # Tài liệu hướng dẫn cài đặt, chạy, test
+├── src/
+│   └── DeliveryManagement.App/
+│       ├── DeliveryManagement.App.csproj # Cấu hình .NET 8 (Nullable, ImplicitUsings)
+│       ├── Program.cs                   # Composition Root: khởi tạo & tiêm phụ thuộc
+│       ├── appsettings.json             # Tệp cấu hình chứa 20 tham số nghiệp vụ
+│       ├── Data/                        # Thư mục lưu trữ 7 tệp dữ liệu *.csv
+│       ├── Enums/                       # 7 enum (OrderStatus, ServiceType, CustomerTier...)
+│       ├── Infrastructure/              # AppConfig, DataSeeder, Exceptions, IdGenerator, Validator
+│       ├── Models/                      # 13 lớp thực thể miền + Vehicles/ (3 lớp)
+│       ├── Patterns/                    # Cài đặt 4 mẫu thiết kế GoF
+│       │   ├── Strategy/                # IFeeCalculator, WeightBasedFee, Standard/Express/SameDayFee
+│       │   ├── Decorator/               # FeeDecorator, CodSurcharge, InsuranceSurcharge, VipDiscount
+│       │   ├── State/                   # IOrderState, BaseOrderState, 10 state, OrderStateFactory
+│       │   └── Observer/                # IOrderObserver, OrderStatusChangedEvent, 3 Listener
+│       ├── Repositories/                # IRepository<T,TId>, 7 interface con, Csv/, InMemory/
+│       ├── Services/                    # 7 lớp dịch vụ, OrderStatusPublisher, Dtos
+│       └── UI/                          # ConsoleIo, Fmt, Customer/Dispatcher/ShipperConsole
+└── tests/
+    └── DeliveryManagement.Tests/        # Kiểm thử xUnit (98 phương thức / 120 ca test)
+\end{verbatim}
+}

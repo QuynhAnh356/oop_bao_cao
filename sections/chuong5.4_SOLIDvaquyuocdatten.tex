@@ -1,0 +1,54 @@
+\section{Đánh giá mức độ tuân thủ SOLID và quy ước đặt tên}
+
+\subsection{Phân tích đối chiếu 5 nguyên lý SOLID}
+
+Bảng~\ref{tab:solid} tổng hợp cách thức áp dụng thực tế cũng như những điểm còn hạn chế khi đối chiếu mã nguồn hệ thống với năm nguyên lý thiết kế hướng đối tượng SOLID.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{2.9cm}|>{\RaggedRight\arraybackslash}p{5.6cm}|>{\RaggedRight\arraybackslash}p{5.1cm}|}
+\caption{Tổng hợp đánh giá việc áp dụng các nguyên lý SOLID trong mã nguồn}\label{tab:solid}\\
+\hline
+\textbf{Nguyên lý} & \textbf{Cách áp dụng thực tế trong hệ thống} & \textbf{Đánh giá và hạn chế tồn tại} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Nguyên lý} & \textbf{Cách áp dụng thực tế trong hệ thống} & \textbf{Đánh giá và hạn chế tồn tại} \\
+\hline
+\endhead
+\textbf{SRP} (\textit{Single Responsibility Principle})
+& Phân tách hệ thống thành 7 lớp dịch vụ chuyên biệt (\texttt{Order\allowbreak{}Service}, \texttt{Fee\allowbreak{}Service}, \texttt{Tracking\allowbreak{}Service}, \texttt{Billing\allowbreak{}Service}, \texttt{Dispatch\allowbreak{}Service}, \texttt{Delivery\allowbreak{}Service}, \texttt{Report\allowbreak{}Service}), kết hợp cùng \texttt{Order\allowbreak{}Status\allowbreak{}Publisher}, 3 lớp giao diện console và lớp tiện ích \texttt{Csv\allowbreak{}File}.
+& \textbf{Rất tốt:} Mỗi lớp đảm nhận một trách nhiệm nghiệp vụ duy nhất, kích thước mã nguồn gọn gàng, dễ tra cứu và thuận tiện cho việc viết kiểm thử độc lập. \\
+\hline
+\textbf{OCP} (\textit{Open/Closed Principle})
+& Việc bổ sung một loại phụ phí/ưu đãi mới chỉ yêu cầu tạo thêm một lớp con kế thừa \texttt{Fee\allowbreak{}Decorator}; việc bổ sung một phản ứng sự kiện mới chỉ cần cài đặt \texttt{IOrder\allowbreak{}Observer} và đăng ký tại \texttt{Program.\allowbreak{}cs}.
+& \textbf{Tốt ở tầng mở rộng hành vi:} Vẫn tồn tại điểm đóng chưa triệt để tại câu lệnh \texttt{switch} trong \texttt{Fee\allowbreak{}Service.\allowbreak{}Build\allowbreak{}Calculator} và \texttt{Csv\allowbreak{}Shipper\allowbreak{}Repository.\allowbreak{}From\allowbreak{}Row} khi bổ sung gói dịch vụ hoặc loại phương tiện mới. \\
+\hline
+\textbf{LSP} (\textit{Liskov Substitution Principle})
+& Lớp Shipper thao tác trên kiểu cơ sở Vehicle mà không phân biệt Motorbike hay Van; \texttt{Csv\allowbreak{}Repository<T>} thay thế hoàn toàn \texttt{In\allowbreak{}Memory\allowbreak{}Repository<T>} qua các interface kho dữ liệu; mọi lớp con của \texttt{Base\allowbreak{}Order\allowbreak{}State} đều tuân thủ chặt chẽ hợp đồng \texttt{IOrder\allowbreak{}State}.
+& \textbf{Đạt yêu cầu cao:} Tính thay thế được kiểm chứng trực tiếp thông qua ca kiểm thử tự động \texttt{Polymorphism\_\allowbreak{}Vehicle\allowbreak{}Can\allowbreak{}Carry}. \\
+\hline
+\textbf{ISP} (\textit{Interface Segregation Principle})
+& Các giao diện hành vi được thiết kế tối giản: \texttt{IOrder\allowbreak{}Observer} và \texttt{IFee\allowbreak{}Calculator} đều chỉ chứa duy nhất 01 phương thức; mỗi thực thể miền có một interface repository riêng biệt (không gộp chung các hàm truy vấn đặc thù như \texttt{Get\allowbreak{}By\allowbreak{}Order\allowbreak{}Id} vào \texttt{ICustomer\allowbreak{}Repository}).
+& \textbf{Rất sạch sẽ:} Riêng giao diện \texttt{IOrder\allowbreak{}State} định nghĩa 10 phương thức do đặc thù phải bao quát đầy đủ các hành động chuyển tiếp của máy trạng thái thực thể Order. \\
+\hline
+\textbf{DIP} (\textit{Dependency Inversion Principle})
+& Toàn bộ các lớp ở tầng Services đều nhận các phụ thuộc thông qua giao diện (\texttt{IRepository*}, \texttt{IFee\allowbreak{}Calculator}, \texttt{Time\allowbreak{}Provider}) tại hàm khởi tạo (Constructor Injection); việc hoán đổi giữa cơ chế lưu trữ CSV và InMemory chỉ thực hiện duy nhất tại \texttt{Program.\allowbreak{}cs}.
+& \textbf{Đạt mức cao:} Chỉ tồn tại hai ngoại lệ phụ thuộc chéo nhỏ ở cấp độ không gian tên (\texttt{Billing\allowbreak{}Listener} gọi trực tiếp lớp cụ thể \texttt{Billing\allowbreak{}Service} và Order gọi \texttt{Order\allowbreak{}State\allowbreak{}Factory}). \\
+\hline
+\end{longtable}}
+
+\subsection{Quy ước đặt tên và chuẩn hóa mã nguồn}
+
+Toàn bộ dự án tuân thủ nhất quán bộ quy ước đặt tên tiêu chuẩn của ngôn ngữ C\# và nền tảng .NET (\textit{Microsoft C\# Coding Conventions}) nhằm đảm bảo tính dễ đọc và đồng bộ giữa hai thành viên phát triển:
+
+\begin{itemize}
+  \item \textbf{Kiểu dữ liệu, phương thức và thuộc tính công khai:} Sử dụng quy tắc \texttt{Pascal\allowbreak{}Case} cho toàn bộ tên lớp, cấu trúc, phương thức, thuộc tính công khai và các hằng số trong kiểu liệt kê (ví dụ: \texttt{Order\allowbreak{}Service}, \texttt{Calculate\allowbreak{}Fee}, \texttt{Order\allowbreak{}Status.\allowbreak{}Out\allowbreak{}For\allowbreak{}Delivery}).
+
+  \item \textbf{Giao diện (Interface):} Bắt đầu bằng tiền tố chữ cái \texttt{I} in hoa kết hợp \texttt{Pascal\allowbreak{}Case} (ví dụ: \texttt{IFee\allowbreak{}Calculator}, \texttt{IOrder\allowbreak{}State}, \texttt{IRepository<T, TId>}).
+
+  \item \textbf{Trường dữ liệu riêng tư (private field):} Sử dụng dấu gạch dưới đứng đầu kết hợp quy tắc \texttt{\_camel\allowbreak{}Case} để phân biệt rõ ràng với tham số và biến cục bộ (ví dụ: \texttt{\_orders}, \texttt{\_state}, \texttt{\_attempts}, \texttt{\_max\allowbreak{}Load\allowbreak{}Kg}).
+
+  \item \textbf{Tham số phương thức và biến cục bộ:} Sử dụng quy tắc \texttt{camel\allowbreak{}Case} (ví dụ: \texttt{order\allowbreak{}Id}, \texttt{customer\allowbreak{}Id}, \texttt{weight\allowbreak{}Kg}).
+
+  \item \textbf{Ngôn ngữ hiển thị và định danh:} Toàn bộ tên lớp, biến, hàm và chú thích kỹ thuật trong mã nguồn được viết bằng tiếng Anh chuẩn xác, trong khi các thông báo lỗi nghiệp vụ (\texttt{App\allowbreak{}Exception}) và nhãn hiển thị trên giao diện console được chuẩn hóa hoàn toàn bằng tiếng Việt có dấu thống nhất.
+\end{itemize}

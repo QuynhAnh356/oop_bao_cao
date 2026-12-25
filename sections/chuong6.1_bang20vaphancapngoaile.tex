@@ -1,0 +1,82 @@
+\chapter{Cài đặt, kiểm thử và đóng gói}
+
+Chương này trình bày chi tiết quá trình hiện thực hóa hệ thống \texttt{Delivery\allowbreak{}Management}, bao gồm cơ chế quản lý tham số cấu hình động, phân cấp xử lý ngoại lệ, khởi tạo dữ liệu mẫu, kết quả kiểm thử đơn vị tự động bằng xUnit, quy trình đóng gói bản phát hành và kịch bản vận hành thực tế.
+
+\section{Cấu hình hệ thống và phân cấp xử lý ngoại lệ}
+
+\subsection{Quản lý tham số nghiệp vụ qua tệp cấu hình \texttt{appsettings.json}}
+
+Nhằm tách biệt hoàn toàn các quy định định lượng nghiệp vụ ra khỏi mã nguồn biên dịch, toàn bộ \textbf{20 tham số cấu hình} được lưu trữ tập trung tại tệp \texttt{appsettings.\allowbreak{}json} và được nạp vào hệ thống thông qua phương thức \texttt{App\allowbreak{}Config.\allowbreak{}Load(path)}. Cơ chế này cho phép quản trị viên điều chỉnh biểu giá cước, giới hạn tải trọng phương tiện hoặc tỷ lệ hoa hồng mà không cần biên dịch lại chương trình. Trường hợp không tìm thấy tệp cấu hình tại đường dẫn chỉ định, hệ thống tự động sử dụng bộ giá trị mặc định được định nghĩa sẵn trong lớp \texttt{App\allowbreak{}Config}; ngược lại, nếu tệp JSON tồn tại nhưng sai cú pháp, hệ thống sẽ ném ngoại lệ \texttt{Data\allowbreak{}Access\allowbreak{}Exception} để cảnh báo. Danh sách chi tiết được trình bày trong Bảng~\ref{tab:appconfig}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{4.6cm}|>{\RaggedRight\arraybackslash}p{2.1cm}|>{\RaggedRight\arraybackslash}p{6.9cm}|}
+\caption{Danh sách đầy đủ 20 khóa cấu hình nghiệp vụ trong tệp \texttt{appsettings.json}}\label{tab:appconfig}\\
+\hline
+\textbf{Khóa cấu hình} & \textbf{Giá trị mặc định} & \textbf{Ý nghĩa và quy tắc nghiệp vụ liên quan} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Khóa cấu hình} & \textbf{Giá trị mặc định} & \textbf{Ý nghĩa và quy tắc nghiệp vụ liên quan} \\
+\hline
+\endhead
+\texttt{Data\allowbreak{}Directory} & \enquote{Data} & Đường dẫn thư mục lưu trữ 7 tệp dữ liệu CSV \\
+\hline
+\texttt{Max\allowbreak{}Parcel\allowbreak{}Kg} & 50 & Khối lượng kiện hàng tối đa cho phép (kg) -- Quy tắc BR1 \\
+\hline
+\texttt{Bulky\allowbreak{}Threshold\allowbreak{}Kg} & 30 & Ngưỡng xác định kiện hàng cồng kềnh (\texttt{Parcel.\allowbreak{}Is\allowbreak{}Bulky}) \\
+\hline
+\texttt{Standard\allowbreak{}Base\allowbreak{}Price} & 15000 & Giá nền dịch vụ Giao tiêu chuẩn (VNĐ) -- Quy tắc BR2 \\
+\hline
+\texttt{Express\allowbreak{}Base\allowbreak{}Price} & 25000 & Giá nền dịch vụ Giao nhanh (VNĐ) -- Quy tắc BR2 \\
+\hline
+\texttt{Same\allowbreak{}Day\allowbreak{}Base\allowbreak{}Price} & 40000 & Giá nền dịch vụ Giao trong ngày (VNĐ) -- Quy tắc BR2 \\
+\hline
+\texttt{Inter\allowbreak{}Province\allowbreak{}Multiplier} & 1.5 & Hệ số nhân cước đối với vận đơn liên tỉnh -- Quy tắc BR2 \\
+\hline
+\texttt{Weight\allowbreak{}Tiers} & 5 bậc & Phụ thu lũy tiến theo khối lượng: $\le$2~kg (0 đ), $\le$5~kg (5.000 đ), $\le$10~kg (12.000 đ), $\le$20~kg (25.000 đ), $\le$50~kg (50.000 đ) \\
+\hline
+\texttt{Cod\allowbreak{}Rate} & 0.01 & Tỷ lệ tính phí thu hộ COD (1\% số tiền thu hộ) -- Quy tắc BR3 \\
+\hline
+\texttt{Cod\allowbreak{}Min\allowbreak{}Fee} & 5000 & Mức phí thu hộ COD tối thiểu (5.000 đ) -- Quy tắc BR3 \\
+\hline
+\texttt{Insurance\allowbreak{}Threshold} & 5000000 & Ngưỡng giá trị khai báo bắt buộc tính phí bảo hiểm (5.000.000 đ) -- Quy tắc BR4 \\
+\hline
+\texttt{Insurance\allowbreak{}Rate} & 0.005 & Tỷ lệ tính phí bảo hiểm hàng hóa (0,5\% giá trị khai báo) -- Quy tắc BR4 \\
+\hline
+\texttt{Vip\allowbreak{}Discount\allowbreak{}Rate} & 0.10 & Mức chiết khấu ưu đãi dành cho khách hàng hạng VIP (10\%) -- Quy tắc BR11 \\
+\hline
+\texttt{Return\allowbreak{}Fee\allowbreak{}Rate} & 0.5 & Tỷ lệ tính phí hoàn hàng (50\% cước vận chuyển gốc) -- Quy tắc BR9 \\
+\hline
+\texttt{Commission\allowbreak{}Rate} & 0.7 & Tỷ lệ trích hoa hồng cho nhân viên giao hàng (70\% cước phí) -- Quy tắc BR10 \\
+\hline
+\texttt{Vat\allowbreak{}Rate} & 0.10 & Thuế suất giá trị gia tăng (VAT 10\%) áp dụng trên hóa đơn \\
+\hline
+\texttt{Max\allowbreak{}Active\allowbreak{}Orders\allowbreak{}Per\allowbreak{}Shipper} & 15 & Số lượng đơn hàng tối đa một shipper được giữ đồng thời -- Quy tắc BR7 \\
+\hline
+\texttt{Motorbike\allowbreak{}Max\allowbreak{}Kg} & 30 & Tải trọng tối đa mặc định của phương tiện xe máy (kg) -- Quy tắc BR7 \\
+\hline
+\texttt{Van\allowbreak{}Max\allowbreak{}Kg} & 500 & Tải trọng tối đa mặc định của phương tiện xe tải nhỏ (kg) -- Quy tắc BR7 \\
+\hline
+\texttt{Max\allowbreak{}Delivery\allowbreak{}Attempts} & 3 & Số lần giao hàng tối đa trước khi tự động chuyển hoàn -- Quy tắc BR8 \\
+\hline
+\end{longtable}}
+
+\subsection{Hệ thống phân cấp ngoại lệ miền (\texttt{AppException})}
+
+Để phân loại rõ ràng các nhóm lỗi phát sinh trong quá trình vận hành và đơn giản hóa việc bắt lỗi tại tầng giao diện, hệ thống xây dựng cây phân cấp ngoại lệ tại \texttt{Infrastructure/\allowbreak{}Exceptions.\allowbreak{}cs} với lớp trừu tượng gốc là \texttt{App\allowbreak{}Exception} (kế thừa từ \texttt{System.\allowbreak{}Exception}) cùng 4 lớp ngoại lệ niêm phong (\textit{sealed}) chuyên biệt:
+
+\begin{itemize}
+  \item \textbf{\texttt{Validation\allowbreak{}Exception}:} Được ném ra khi dữ liệu đầu vào vi phạm định dạng hoặc miền giá trị hợp lệ (như sai số điện thoại 10 chữ số, địa chỉ rỗng theo BR12, khối lượng kiện hàng ngoài khoảng $(0, 50]$ kg theo BR1, hoặc báo giao thất bại thiếu lý do theo BR8).
+
+  \item \textbf{\texttt{Business\allowbreak{}Rule\allowbreak{}Exception}:} Được ném ra khi thao tác vi phạm quy tắc nghiệp vụ hoặc trạng thái vòng đời (như hủy đơn sau khi đã lấy hàng theo BR5, nhảy cóc trạng thái đơn hàng theo BR6, hoặc phân công quá tải trọng phương tiện/quá 15 đơn theo BR7).
+
+  \item \textbf{\texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}:} Được ném ra khi không tìm thấy thực thể theo mã định danh yêu cầu hoặc khi khách hàng cố tình truy cập đơn hàng không thuộc quyền sở hữu của mình.
+
+  \item \textbf{\texttt{Data\allowbreak{}Access\allowbreak{}Exception}:} Được ném ra khi xảy ra sự cố đọc/ghi tệp CSV hoặc phân tích cú pháp tệp cấu hình JSON bị hỏng.
+\end{itemize}
+
+\begin{center}
+  \textit{(Chèn Hình 6.1: Sơ đồ phân cấp ngoại lệ hệ thống AppException tại vị trí này)}
+\end{center}
+
+Nhờ gom chung về một lớp cha duy nhất \texttt{App\allowbreak{}Exception}, tầng giao diện chỉ cần triển khai hai phương thức hỗ trợ tập trung là \texttt{Console\allowbreak{}Io.\allowbreak{}Try(\allowbreak{}Action)} (bắt mọi \texttt{App\allowbreak{}Exception} và hiển thị thông báo dạng \texttt{[Lỗi] <thông điệp>}) và \texttt{Console\allowbreak{}Io.\allowbreak{}Retry<T>(\allowbreak{}Func<T>)} (bắt riêng \texttt{Validation\allowbreak{}Exception} để yêu cầu người dùng nhập lại đúng trường dữ liệu bị sai).

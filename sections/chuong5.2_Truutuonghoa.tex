@@ -1,0 +1,11 @@
+\section{Trừu tượng hóa}
+
+Nguyên lý trừu tượng hóa (\textit{Abstraction}) được vận dụng nhằm tách biệt phần đặc tả hành vi tổng quát (giao diện hợp đồng) khỏi chi tiết cài đặt cụ thể, giúp giảm độ phức tạp nhận thức và tăng tính linh hoạt khi mở rộng hệ thống. Hệ thống kết hợp hài hòa hai cơ chế trừu tượng hóa của ngôn ngữ C\#:
+
+\begin{itemize}
+  \item \textbf{Sử dụng lớp trừu tượng (\texttt{abstract class}) để chia sẻ dữ liệu và hành vi mặc định:} Các lớp trừu tượng được dùng làm nền tảng cho các phân cấp đối tượng có chung thuộc tính hoặc logic xử lý cơ sở, bao gồm: Person và Employee (chia sẻ thông tin định danh cá nhân và ngày tuyển dụng), Vehicle (định nghĩa khung kiểm tra tải trọng \texttt{Can\allowbreak{}Carry}), \texttt{Weight\allowbreak{}Based\allowbreak{}Fee} (cài đặt công thức tính cước lũy tiến dùng chung cho các gói dịch vụ), \texttt{Fee\allowbreak{}Decorator} (lưu giữ tham chiếu Inner cho chuỗi trang trí), \texttt{Base\allowbreak{}Order\allowbreak{}State} (cài đặt cơ chế từ chối mặc định mọi thao tác chuyển trạng thái không hợp lệ), \texttt{App\allowbreak{}Exception} (lớp gốc cho toàn bộ hệ thống ngoại lệ miền), cùng hai lớp kho lưu trữ cơ sở \texttt{In\allowbreak{}Memory\allowbreak{}Repository<T>} và \texttt{Csv\allowbreak{}Repository<T>}.
+
+  \item \textbf{Sử dụng giao diện (\texttt{interface}) để định nghĩa hợp đồng hành vi thuần túy:} Các interface được thiết kế tinh gọn nhằm cô lập sự phụ thuộc giữa các tầng, bao gồm: \texttt{IFee\allowbreak{}Calculator} (hợp đồng tính cước), \texttt{IOrder\allowbreak{}State} (hợp đồng máy trạng thái đơn hàng), \texttt{IOrder\allowbreak{}Observer} (hợp đồng tiếp nhận sự kiện), cùng giao diện tổng quát \texttt{IRepository<T, TId>} và 7 interface kho dữ liệu chuyên biệt cho từng thực thể.
+\end{itemize}
+
+Nhờ tầng trừu tượng hóa này, các lớp điều phối ở tầng dịch vụ (Services) chỉ cần làm việc với các khái niệm tổng quát như \enquote{một phương tiện Vehicle}, \enquote{một bộ tính cước \texttt{IFee\allowbreak{}Calculator}} hay \enquote{một kho lưu trữ \texttt{IOrder\allowbreak{}Repository}} mà hoàn toàn không phụ thuộc vào lớp cài đặt cụ thể bên dưới.

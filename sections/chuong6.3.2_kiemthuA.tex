@@ -1,0 +1,37 @@
+\subsection{Danh sách 20 ca kiểm thử tiêu biểu}
+
+Bảng~\ref{tab:unittest-20} trình bày 20 ca kiểm thử đại diện được phân bố đồng đều cho hai phân hệ chức năng (10 ca thuộc mảng của Thành viên A và 10 ca thuộc mảng của Thành viên B) nhằm minh chứng tính đúng đắn của các thuật toán và quy tắc nghiệp vụ.
+
+% Lưu ý: Bảng 6.4 được nối liên tục từ chuong6.3.2_kiemthuA.tex (ca 1–10) sang chuong6.3.2_kiemthuB.tex (ca 11–20)
+{\setlength{\tabcolsep}{4pt}
+{\footnotesize\setstretch{1.15}
+\begin{longtable}{|>{\centering\arraybackslash}p{0.65cm}|>{\centering\arraybackslash}p{0.85cm}|>{\RaggedRight\arraybackslash}p{4.3cm}|>{\RaggedRight\arraybackslash}p{2.9cm}|>{\RaggedRight\arraybackslash}p{3.45cm}|>{\centering\arraybackslash}p{0.85cm}|}
+\caption{Danh sách 20 ca kiểm thử tự động tiêu biểu (chia đều hai thành viên)}\label{tab:unittest-20}\\
+\hline
+\textbf{STT} & \textbf{Nhóm} & \textbf{Tên phương thức kiểm thử} & \textbf{Dữ liệu đầu vào} & \textbf{Kết quả mong đợi} & \textbf{Kết quả} \\
+\hline
+\endfirsthead
+\hline
+\textbf{STT} & \textbf{Nhóm} & \textbf{Tên phương thức kiểm thử} & \textbf{Dữ liệu đầu vào} & \textbf{Kết quả mong đợi} & \textbf{Kết quả} \\
+\hline
+\endhead
+1 & A & \texttt{A1\_\allowbreak{}Create\allowbreak{}Order\allowbreak{}Tests.\allowbreak{}Success\_\allowbreak{}Saves\allowbreak{}Created\allowbreak{}Order\allowbreak{}With\allowbreak{}Fee\_\allowbreak{}And\allowbreak{}One\allowbreak{}Tracking\allowbreak{}Event} & Yêu cầu mặc định (C001, 3~kg, Standard, nội tỉnh) & Sinh mã ORD0001, trạng thái Created, cước $> 0$, tạo 01 \texttt{Tracking\allowbreak{}Event} & Pass \\
+\hline
+2 & A & \texttt{A1\_\allowbreak{}Create\allowbreak{}Order\allowbreak{}Tests.\allowbreak{}Invalid\allowbreak{}Phone\_\allowbreak{}Throws\_\allowbreak{}And\allowbreak{}Saves\allowbreak{}Nothing} & Số điện thoại người nhận \enquote{123} & Ném \texttt{Validation\allowbreak{}Exception}, không lưu bản ghi đơn hàng nào & Pass \\
+\hline
+3 & A & \texttt{Fee\allowbreak{}Tests.\allowbreak{}BR2\_\allowbreak{}Standard\_\allowbreak{}Inter\allowbreak{}Province\_\allowbreak{}Multiplies\allowbreak{}1\_5} & 3~kg, gói Standard, liên tỉnh HCM -- Hà Nội & Cước tính bằng $(15.000 + 5.000) \times 1,5 = 30.000$ đ & Pass \\
+\hline
+4 & A & \texttt{Fee\allowbreak{}Tests.\allowbreak{}BR3\_\allowbreak{}Cod\_\allowbreak{}One\allowbreak{}Percent\_\allowbreak{}Min\allowbreak{}5000} & 1~kg; tiền thu hộ COD 1.000.000 và 100.000 đ & Cước lần lượt là 25.000 đ (1\%) và 20.000 đ (tối thiểu 5.000 đ) & Pass \\
+\hline
+5 & A & \texttt{Fee\allowbreak{}Tests.\allowbreak{}BR4\_\allowbreak{}Insurance\_\allowbreak{}Above\allowbreak{}5Million\_\allowbreak{}Half\allowbreak{}Percent} & 1~kg; giá trị khai báo 5.000.000 và 6.000.000 & Cước lần lượt là 15.000 đ (không bảo hiểm) và 45.000 đ (+30.000 đ) & Pass \\
+\hline
+6 & A & \texttt{Fee\allowbreak{}Tests.\allowbreak{}BR11\_\allowbreak{}Vip\_\allowbreak{}Discount\allowbreak{}10Percent\_\allowbreak{}On\allowbreak{}Total\_\allowbreak{}Outermost\allowbreak{}Decorator} & Khách VIP C002, 3~kg, liên tỉnh, COD 1 triệu, khai báo 6 triệu & $(30.000 + 10.000 + 30.000) \times 0,9 = 63.000$ đ (giảm trên tổng) & Pass \\
+\hline
+7 & A & \texttt{A3\_\allowbreak{}Cancel\allowbreak{}Tests.\allowbreak{}Cancel\_\allowbreak{}After\allowbreak{}Pickup\_\allowbreak{}Throws} & Đơn hàng đã được phân công và thực hiện PickUp & Ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} (vi phạm quy tắc BR5) & Pass \\
+\hline
+8 & A & \texttt{A4\_\allowbreak{}Tracking\allowbreak{}Tests.\allowbreak{}Timeline\_\allowbreak{}Shows\allowbreak{}Every\allowbreak{}Step\allowbreak{}In\allowbreak{}Order} & Đơn đi trọn vòng đời từ Created đến Delivered & Trả về đủ 6 bản ghi \texttt{Tracking\allowbreak{}Event} đúng thứ tự thời gian & Pass \\
+\hline
+9 & A & \texttt{A5\_\allowbreak{}Billing\allowbreak{}Tests.\allowbreak{}Prepaid\_\allowbreak{}Pay\_\allowbreak{}Creates\allowbreak{}Collected\allowbreak{}Payment\_\allowbreak{}With\allowbreak{}Vat} & Đơn Prepaid cước 15.000 đ, gọi Pay 2 lần liên tiếp & Lần 1 tạo khoản thu 16.500 đ (Collected); lần 2 ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} & Pass \\
+\hline
+10 & A & \texttt{Ownership\allowbreak{}Tests.\allowbreak{}Pay\_\allowbreak{}Other\allowbreak{}Customers\allowbreak{}Order\_\allowbreak{}Rejected\_\allowbreak{}And\allowbreak{}Nothing\allowbreak{}Saved} & Đơn của khách C001, khách C002 gọi thao tác Pay & Ném \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}, không phát sinh giao dịch thanh toán & Pass \\
+\hline

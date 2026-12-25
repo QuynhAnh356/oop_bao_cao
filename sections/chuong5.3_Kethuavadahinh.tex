@@ -1,0 +1,27 @@
+\section{Kế thừa và đa hình}
+
+\subsection{Tổ chức phân cấp kế thừa (Inheritance)}
+
+Cơ chế kế thừa được xây dựng dựa trên mối quan hệ bản chất \enquote{là một} (is-a) nhằm tái sử dụng mã nguồn và chuẩn hóa cấu trúc dữ liệu giữa các thực thể cùng nhóm:
+
+\begin{itemize}
+  \item \textbf{Phân cấp tác nhân con người:} Person $\leftarrow$ Customer (bổ sung hạng khách hàng Tier và địa chỉ mặc định Address); Person $\leftarrow$ Employee $\leftarrow$ Shipper / Dispatcher (tách bạch vai trò nhân viên giao hàng có phương tiện và định mức tải khỏi nhân viên điều phối).
+
+  \item \textbf{Phân cấp phương tiện vận chuyển:} Vehicle $\leftarrow$ Motorbike / Van (kế thừa biển số Plate và phương thức kiểm tra tải \texttt{Can\allowbreak{}Carry}, đồng thời chuyên biệt hóa tải trọng tối đa).
+
+  \item \textbf{Phân cấp ngoại lệ hệ thống:} \texttt{App\allowbreak{}Exception} $\leftarrow$ \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} / \texttt{Validation\allowbreak{}Exception} / \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception} / \texttt{Data\allowbreak{}Access\allowbreak{}Exception} (cho phép tầng giao diện bắt lỗi tập trung qua lớp cha hoặc phân loại xử lý riêng biệt).
+
+  \item \textbf{Phân cấp kho lưu trữ:} \texttt{In\allowbreak{}Memory\allowbreak{}Repository<T>} $\leftarrow$ \texttt{Csv\allowbreak{}Repository<T>} (tái sử dụng cấu trúc bộ nhớ đệm \texttt{Dictionary} của lớp cha để tối ưu tốc độ truy vấn trước khi đồng bộ xuống tệp CSV).
+\end{itemize}
+
+\subsection{Đa hình thời gian chạy (Runtime Polymorphism)}
+
+Tính đa hình được thể hiện rõ nét thông qua cơ chế điều phối động (\textit{dynamic dispatch}) tại ba luồng xử lý trọng yếu của hệ thống:
+
+\begin{itemize}
+  \item \textbf{Đa hình trên phân cấp phương tiện (Vehicle):} Hai thuộc tính trừu tượng \texttt{Vehicle.\allowbreak{}Max\allowbreak{}Load\allowbreak{}Kg} và \texttt{Vehicle.\allowbreak{}Type\allowbreak{}Name} được ghi đè (\texttt{override}) bởi Motorbike (30~kg) và Van (500~kg). Khi kiểm tra điều kiện nhận đơn trong \texttt{Shipper.\allowbreak{}Get\allowbreak{}Reject\allowbreak{}Reason}, hệ thống chỉ gọi phương thức \texttt{Vehicle.\allowbreak{}Can\allowbreak{}Carry(parcel.\allowbreak{}Weight\allowbreak{}Kg)} mà không cần sử dụng các câu lệnh kiểm tra kiểu tường minh như \texttt{if (vehicle is Motorbike)}.
+
+  \item \textbf{Đa hình kết hợp trên bộ tính cước (\texttt{IFee\allowbreak{}Calculator}):} Phương thức \texttt{Fee\allowbreak{}Service.\allowbreak{}Calculate\allowbreak{}Fee} chỉ thực hiện một lời gọi duy nhất \texttt{calc.\allowbreak{}Calculate(order)} trên giao diện \texttt{IFee\allowbreak{}Calculator}. Tại thời điểm thực thi, lời gọi này tự động kích hoạt đa hình xuyên qua chuỗi các lớp trang trí (\texttt{Vip\allowbreak{}Discount}, \texttt{Insurance\allowbreak{}Surcharge}, \texttt{Cod\allowbreak{}Surcharge}) và đi tới chiến lược tính cước cơ sở tương ứng (\texttt{Standard\allowbreak{}Fee}, \texttt{Express\allowbreak{}Fee} hoặc \texttt{Same\allowbreak{}Day\allowbreak{}Fee}).
+
+  \item \textbf{Đa hình trên máy trạng thái đơn hàng (\texttt{IOrder\allowbreak{}State}):} Khi khách hàng yêu cầu hủy đơn thông qua \texttt{Order.\allowbreak{}Cancel()}, thực thể Order ủy quyền lời gọi sang \texttt{\_state.\allowbreak{}Cancel(this)} trên biến giao diện \texttt{IOrder\allowbreak{}State}. Tùy thuộc vào đối tượng trạng thái thực tế đang được gắn tại thời điểm đó (\texttt{Created\allowbreak{}State}, \texttt{Assigned\allowbreak{}State} hay \texttt{Picked\allowbreak{}Up\allowbreak{}State}), hành vi thực thi sẽ tự động chuyển đổi sang trạng thái Cancelled hoặc ném ngoại lệ \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} mà không cần cấu trúc rẽ nhánh điều kiện.
+\end{itemize}

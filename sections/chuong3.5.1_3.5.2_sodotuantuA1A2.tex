@@ -1,0 +1,51 @@
+\section{Sơ đồ tuần tự và hoạt động (Phân hệ Khách hàng \& Tính cước)}
+
+\subsection{Sơ đồ tuần tự: Tạo đơn hàng (Use case A1)}
+
+Sơ đồ tuần tự của ca sử dụng \textbf{A1} mô tả trình tự tương tác theo thời gian giữa tác nhân Khách hàng và các đối tượng thuộc tầng giao diện, tầng dịch vụ, tầng lưu trữ và cơ chế quan sát sự kiện trong quá trình khởi tạo một vận đơn mới:
+
+\begin{enumerate}
+  \item \textbf{Tiếp nhận yêu cầu:} Khách hàng chọn chức năng tạo đơn trên \texttt{Customer\allowbreak{}Console} và nhập đầy đủ các thông tin cần thiết. Lớp giao diện đóng gói dữ liệu vào đối tượng \texttt{Create\allowbreak{}Order\allowbreak{}Request} và gọi phương thức \texttt{Order\allowbreak{}Service.\allowbreak{}Create\allowbreak{}Order(request)}.
+
+  \item \textbf{Kiểm tra hợp lệ và khởi tạo đối tượng:} \texttt{Order\allowbreak{}Service} thực hiện kiểm tra tính đúng đắn của các trường dữ liệu đầu vào (số điện thoại, địa chỉ, khối lượng kiện hàng theo quy tắc BR1 và BR12), sinh mã vận đơn mới dạng \texttt{ORDxxxx} qua \texttt{Id\allowbreak{}Generator} và khởi tạo thực thể Order ở trạng thái khởi tạo (Created).
+
+  \item \textbf{Tính cước vận chuyển:} \texttt{Order\allowbreak{}Service} gọi \texttt{Fee\allowbreak{}Service.\allowbreak{}Calculate\allowbreak{}Fee(order)} để tính toán tổng chi phí vận chuyển (đã làm tròn đến đơn vị đồng), sau đó gán kết quả vào đơn hàng thông qua phương thức \texttt{order.\allowbreak{}Set\allowbreak{}Shipping\allowbreak{}Fee(fee)}.
+
+  \item \textbf{Lưu trữ và phát sự kiện:} \texttt{Order\allowbreak{}Service} gọi \texttt{IOrder\allowbreak{}Repository.\allowbreak{}Save(order)} để lưu đơn hàng xuống kho dữ liệu, đồng thời kích hoạt \texttt{Order\allowbreak{}Status\allowbreak{}Publisher.\allowbreak{}Publish(order, null, \enquote{Đơn hàng được tạo})}.
+
+  \item \textbf{Ghi nhận hành trình khởi tạo:} \texttt{Order\allowbreak{}Status\allowbreak{}Publisher} thông báo đồng bộ tới \texttt{Tracking\allowbreak{}Logger.\allowbreak{}On\allowbreak{}Status\allowbreak{}Changed(event)}, đối tượng này khởi tạo bản ghi \texttt{Tracking\allowbreak{}Event} đầu tiên và lưu vào \texttt{ITracking\allowbreak{}Repository}. Cuối cùng, thông tin đơn hàng hoàn chỉnh được trả về \texttt{Customer\allowbreak{}Console} để hiển thị cho khách hàng.
+\end{enumerate}
+
+\begin{center}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/A1.drawio.png}
+    \caption{Sơ đồ tuần tự ca sử dụng A1}
+    \label{fig:A1.drawio.png}
+    \end{figure}
+\end{center}
+
+\subsection{Sơ đồ hoạt động: Tính cước vận chuyển (Use case A2)}
+
+Sơ đồ hoạt động mô tả luồng rẽ nhánh thuật toán bên trong phương thức \texttt{Fee\allowbreak{}Service.\allowbreak{}Build\allowbreak{}Calculator(order)} và \texttt{Calculate\allowbreak{}Fee(order)} nhằm lắp ghép động chuỗi đối tượng tính cước theo sự kết hợp của hai mẫu thiết kế \textbf{Strategy} và \textbf{Decorator}:
+
+\begin{enumerate}
+  \item \textbf{Lựa chọn chiến lược cước cơ sở (Strategy):} Hệ thống kiểm tra thuộc tính \texttt{order.\allowbreak{}Service\allowbreak{}Type}. Nếu thuộc một trong ba gói hợp lệ (Standard, Express, SameDay), hệ thống khởi tạo lớp chiến lược tương ứng (\texttt{Standard\allowbreak{}Fee}, \texttt{Express\allowbreak{}Fee} hoặc \texttt{Same\allowbreak{}Day\allowbreak{}Fee}) với tham số cấu hình từ \texttt{App\allowbreak{}Config}. Trường hợp loại dịch vụ không nằm trong danh mục hỗ trợ, hệ thống lập tức rẽ nhánh ném ngoại lệ \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} và kết thúc luồng.
+
+  \item \textbf{Kiểm tra điều kiện bọc phụ phí thu hộ (C1):} Nếu đơn hàng sử dụng phương thức thanh toán thu hộ (\texttt{Is\allowbreak{}Cod == true}), bộ tính cước cơ sở được bọc thêm lớp trang trí \texttt{Cod\allowbreak{}Surcharge} (cộng thêm $\max(\text{CodAmount} \times 1\%, 5.000~\text{đ})$ theo quy tắc BR3).
+
+  \item \textbf{Kiểm tra điều kiện bọc phụ phí bảo hiểm (C2):} Nếu giá trị khai báo của kiện hàng vượt ngưỡng quy định ($> 5.000.000$ đ), đối tượng tính cước hiện tại tiếp tục được bọc thêm lớp \texttt{Insurance\allowbreak{}Surcharge} (cộng thêm 0,5\% giá trị khai báo theo quy tắc BR4).
+
+  \item \textbf{Kiểm tra điều kiện bọc chiết khấu khách hàng VIP (C3):} Nếu người gửi thuộc hạng khách hàng thân thiết (\texttt{Customer\allowbreak{}Tier.\allowbreak{}Vip}), hệ thống bọc lớp trang trí \texttt{Vip\allowbreak{}Discount} \textbf{ở vị trí ngoài cùng} để giảm 10\% trên tổng cước phí bao gồm cả các khoản phụ phí (quy tắc BR11).
+
+  \item \textbf{Tính toán và làm tròn kết quả:} Cuối cùng, hệ thống gọi phương thức \texttt{Calculate(order)} xuyên qua các lớp bọc từ ngoài vào trong, thực hiện làm tròn đến hàng đơn vị đồng (\texttt{Midpoint\allowbreak{}Rounding.\allowbreak{}Away\allowbreak{}From\allowbreak{}Zero}) và trả về mức cước cuối cùng.
+\end{enumerate}
+
+\begin{center}
+ \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/A2.drawio.png}
+    \caption{Sơ đồ ....... sử dụng A2}
+    \label{fig:A2.drawio.png}
+    \end{figure}
+\end{center}

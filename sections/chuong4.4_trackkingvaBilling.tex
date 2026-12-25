@@ -1,0 +1,7 @@
+\subsection{Đánh giá ưu điểm và hạn chế}
+
+\begin{itemize}
+  \item \textbf{Ưu điểm:} Giảm thiểu tối đa sự liên kết (coupling) giữa luồng vận hành giao nhận với luồng hạch toán tài chính và ghi nhật ký. Dễ dàng mở rộng thêm các tính năng thông báo mới (như gửi email hoặc tin nhắn SMS cho khách hàng) bằng cách cài đặt thêm lớp thực thi \texttt{IOrder\allowbreak{}Observer} và đăng ký tại \texttt{Program.\allowbreak{}cs}, đồng thời tạo điều kiện thuận lợi để gắn các đối tượng giả lập (Spy/Mock) trong kiểm thử đơn vị (\texttt{Observer\allowbreak{}Tests}).
+
+  \item \textbf{Hạn chế:} Luồng thực thi bị ẩn giấu sau cơ chế đăng ký sự kiện nên khó theo dõi trực quan bằng mắt thường hơn so với lời gọi hàm trực tiếp. Bên cạnh đó, phương thức \texttt{Publish} hiện tại duyệt vòng lặp đồng bộ qua danh sách bộ lắng nghe mà chưa có cơ chế cô lập ngoại lệ (\texttt{try/catch}) cho từng listener; do đó, nếu một bộ lắng nghe phía trước ném ngoại lệ, các bộ lắng nghe đăng ký phía sau sẽ không được thực thi và hệ thống chưa có cơ chế hoàn tác giao dịch (rollback).
+\end{itemize}

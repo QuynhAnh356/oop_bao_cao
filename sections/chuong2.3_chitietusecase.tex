@@ -1,0 +1,169 @@
+\section{Đặc tả chi tiết các Use case (Nhóm A: A1--A5)}
+
+Để làm cơ sở cho việc thiết kế lớp và cài đặt thuật toán, các ca sử dụng được đặc tả chi tiết theo cấu trúc chuẩn gồm: mã và tên ca sử dụng, tác nhân kích hoạt, tiền điều kiện, luồng sự kiện chính, các luồng thay thế/ngoại lệ, hậu điều kiện, phương thức điều khiển tại tầng dịch vụ và các quy tắc nghiệp vụ ràng buộc. Toàn bộ các luồng ngoại lệ dưới đây đều được ánh xạ trực tiếp từ các lớp ngoại lệ miền (\texttt{Validation\allowbreak{}Exception}, \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}, \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}) trong mã nguồn thực tế.
+
+\subsection{Use case A1: Tạo đơn hàng}
+
+Ca sử dụng cho phép khách hàng khởi tạo một vận đơn mới trên hệ thống sau khi cung cấp đầy đủ thông tin người nhận, địa chỉ giao nhận, đặc điểm kiện hàng và phương thức thanh toán.  Đặc tả chi tiết được trình bày trong Bảng~\ref{tab:uca1}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{3.0cm}|>{\RaggedRight\arraybackslash}p{11.1cm}|}
+\caption{Đặc tả chi tiết Use case A1 -- Tạo đơn hàng}\label{tab:uca1}\\
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endhead
+\textbf{Mã / Tên Use case} & A1 – Tạo đơn hàng \\
+\hline
+\textbf{Tác nhân} & Khách hàng (\texttt{Customer\allowbreak{}Console}) \\
+\hline
+\textbf{Tiền điều kiện} & Khách hàng đã đăng nhập bằng mã định danh hợp lệ tồn tại trong kho dữ liệu \texttt{ICustomer\allowbreak{}Repository}. \\
+\hline
+\textbf{Luồng sự kiện chính} & 1. Khách hàng nhập họ tên, số điện thoại người nhận, địa chỉ lấy hàng, địa chỉ giao hàng, khối lượng kiện (kg), giá trị khai báo (VNĐ), loại dịch vụ và số tiền thu hộ COD (nhập 0 nếu thanh toán trả trước). \newline 2. Phương thức \texttt{Order\allowbreak{}Service.\allowbreak{}Create\allowbreak{}Order} khởi tạo các đối tượng giá trị/thực thể Address, Parcel, Order và cấp phát mã đơn tự động dạng \texttt{ORDxxxx}. \newline 3. Hệ thống gọi \texttt{Fee\allowbreak{}Service.\allowbreak{}Calculate\allowbreak{}Fee(order)} để tính cước vận chuyển và gán vào đơn hàng thông qua \texttt{order.\allowbreak{}Set\allowbreak{}Shipping\allowbreak{}Fee(fee)}. \newline 4. Lưu trữ đơn hàng mới ở trạng thái khởi tạo (Created) thông qua \texttt{IOrder\allowbreak{}Repository.\allowbreak{}Save}. \newline 5. Phát sự kiện \texttt{Order\allowbreak{}Status\allowbreak{}Publisher.\allowbreak{}Publish(order, null, "Đơn hàng được tạo")} để bộ lắng nghe \texttt{Tracking\allowbreak{}Logger} ghi nhận bản ghi lịch sử hành trình đầu tiên. \newline 6. Trả về đối tượng đơn hàng vừa tạo và hiển thị mã đơn, cước phí, trạng thái lên màn hình console. \\
+\hline
+\textbf{Luồng thay thế / Ngoại lệ} & • \textbf{Không tìm thấy mã khách hàng:} Hệ thống ném ngoại lệ \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}. \newline • \textbf{Thông tin định danh/địa chỉ không hợp lệ:} Tên rỗng, số điện thoại sai định dạng 10 chữ số bắt đầu bằng số 0, hoặc một trong 4 thành phần địa chỉ bị bỏ trống: ném \texttt{Validation\allowbreak{}Exception} (vi phạm BR12). \newline • \textbf{Thông số kiện hàng vượt ngưỡng:} Khối lượng $\le$0 kg hoặc $>$\texttt{Max\allowbreak{}Parcel\allowbreak{}Kg} (50 kg), hoặc giá trị khai báo $<$0: ném \texttt{Validation\allowbreak{}Exception} (vi phạm BR1). \newline • \textbf{Sai lệch phương thức thanh toán:} Tiền COD $<$0, hoặc đơn chọn COD nhưng \texttt{cod\allowbreak{}Amount}$\le$0, hoặc đơn trả trước (Prepaid) nhưng \texttt{cod\allowbreak{}Amount}$\neq$0: ném \texttt{Validation\allowbreak{}Exception}. \newline • \textbf{Loại dịch vụ không hỗ trợ:} Ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}. \newline • \textbf{Cơ chế nhập lại tại giao diện:} Khi thao tác qua \texttt{Customer\allowbreak{}Console}, các lỗi \texttt{Validation\allowbreak{}Exception} được bộ bao \texttt{Console\allowbreak{}Io.\allowbreak{}Retry} bắt lại để yêu cầu người dùng nhập lại đúng trường dữ liệu bị sai. \\
+\hline
+\textbf{Hậu điều kiện} & Một thực thể Order mới ở trạng thái Created được lưu trữ bền vững kèm theo cước phí vận chuyển chính xác và 01 bản ghi \texttt{Tracking\allowbreak{}Event} khởi tạo. \\
+\hline
+\textbf{Hàm điều khiển} & \ttfamily OrderService.\allowbreak{}CreateOrder(CreateOrderRequest) \\
+\hline
+\textbf{Quy tắc nghiệp vụ} & BR1, BR4, BR12 \\
+\hline
+\end{longtable}}
+
+\subsection{Use case A2: Tính phí và báo giá}
+
+Ca sử dụng thực hiện việc ước tính chi phí vận chuyển dựa trên các tham số của đơn hàng mà không làm thay đổi trạng thái dữ liệu lưu trữ của hệ thống.  Đặc tả chi tiết được trình bày trong Bảng~\ref{tab:uca2}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{3.0cm}|>{\RaggedRight\arraybackslash}p{11.1cm}|}
+\caption{Đặc tả chi tiết Use case A2 -- Tính phí và báo giá}\label{tab:uca2}\\
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endhead
+\textbf{Mã / Tên Use case} & A2 – Tính phí và báo giá \\
+\hline
+\textbf{Tác nhân} & Khách hàng (\texttt{Customer\allowbreak{}Console}) và lời gọi nội bộ từ \texttt{Order\allowbreak{}Service.\allowbreak{}Create\allowbreak{}Order} \\
+\hline
+\textbf{Tiền điều kiện} & Khách hàng hợp lệ và cung cấp đầy đủ bộ dữ liệu đầu vào \texttt{Create\allowbreak{}Order\allowbreak{}Request}. \\
+\hline
+\textbf{Luồng sự kiện chính} & 1. Phương thức \texttt{Order\allowbreak{}Service.\allowbreak{}Quote} khởi tạo một đối tượng Order tạm thời với mã định danh mô phỏng \enquote{(báo giá)} (không lưu vào kho dữ liệu). \newline 2. Gọi \texttt{Fee\allowbreak{}Service.\allowbreak{}Calculate\allowbreak{}Fee(order)}, phương thức này ủy quyền cho \texttt{Fee\allowbreak{}Service.\allowbreak{}Build\allowbreak{}Calculator(order)} để lắp ghép chuỗi đối tượng tính cước. \newline 3. Lựa chọn chiến lược tính cước cơ sở tương ứng với gói dịch vụ (\texttt{Standard\allowbreak{}Fee}, \texttt{Express\allowbreak{}Fee} hoặc \texttt{Same\allowbreak{}Day\allowbreak{}Fee}) kết hợp phụ thu bậc khối lượng và hệ số liên tỉnh (quy tắc BR2). \newline 4. Áp dụng tuần tự các lớp trang trí (Decorator): bọc \texttt{Cod\allowbreak{}Surcharge} nếu là đơn thu hộ COD (BR3), bọc \texttt{Insurance\allowbreak{}Surcharge} nếu giá trị khai báo $>$5.000.000 đ (BR4), và bọc \texttt{Vip\allowbreak{}Discount} ở lớp ngoài cùng nếu khách hàng thuộc hạng VIP (BR11). \newline 5. Thực hiện làm tròn kết quả đến đơn vị đồng theo chuẩn \texttt{Midpoint\allowbreak{}Rounding.\allowbreak{}Away\allowbreak{}From\allowbreak{}Zero} và hiển thị mức cước dự kiến cho khách hàng. \\
+\hline
+\textbf{Luồng thay thế / Ngoại lệ} & • \textbf{Dữ liệu đầu vào không hợp lệ:} Sai định dạng số điện thoại, địa chỉ rỗng, khối lượng vượt ngưỡng, giá trị khai báo hoặc tiền COD âm: ném \texttt{Validation\allowbreak{}Exception}. \newline • \textbf{Mã khách hàng không tồn tại:} Ném \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}. \newline • \textbf{Loại dịch vụ không hợp lệ:} Giá trị \texttt{Service\allowbreak{}Type} nằm ngoài danh mục hỗ trợ: ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception("Dịch vụ '.\allowbreak{}.\allowbreak{}.\allowbreak{}' không được hỗ trợ.\allowbreak{}")}. \\
+\hline
+\textbf{Hậu điều kiện} & Không làm thay đổi bất kỳ bản ghi dữ liệu nào trong hệ thống (tập dữ liệu \texttt{\_orders} giữ nguyên trạng thái trước khi gọi báo giá). \\
+\hline
+\textbf{Hàm điều khiển} & \ttfamily OrderService.\allowbreak{}Quote, FeeService.\allowbreak{}CalculateFee, FeeService.\allowbreak{}BuildCalculator \\
+\hline
+\textbf{Quy tắc nghiệp vụ} & BR2, BR3, BR4, BR11 \\
+\hline
+\end{longtable}}
+
+\subsection{Use case A3: Hủy đơn hàng}
+
+Ca sử dụng cho phép khách hàng hủy bỏ một đơn hàng đã tạo khi kiện hàng chưa được nhân viên giao hàng thu gom thực tế.  Đặc tả chi tiết được trình bày trong Bảng~\ref{tab:uca3}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{3.0cm}|>{\RaggedRight\arraybackslash}p{11.1cm}|}
+\caption{Đặc tả chi tiết Use case A3 -- Hủy đơn hàng}\label{tab:uca3}\\
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endhead
+\textbf{Mã / Tên Use case} & A3 – Hủy đơn hàng \\
+\hline
+\textbf{Tác nhân} & Khách hàng (\texttt{Customer\allowbreak{}Console}) \\
+\hline
+\textbf{Tiền điều kiện} & Đơn hàng tồn tại trong hệ thống và thuộc quyền sở hữu của khách hàng đang đăng nhập. \\
+\hline
+\textbf{Luồng sự kiện chính} & 1. Khách hàng nhập mã đơn hàng cần hủy. \newline 2. Phương thức \texttt{Order\allowbreak{}Service.\allowbreak{}Cancel\allowbreak{}Order} kiểm tra sự tồn tại của đơn hàng và xác minh quyền sở hữu (\texttt{order.\allowbreak{}Sender.\allowbreak{}Id == customer\allowbreak{}Id}). \newline 3. Gọi phương thức \texttt{order.\allowbreak{}Cancel()} để ủy quyền cho đối tượng trạng thái hiện tại xử lý chuyển đổi (nếu đang ở \texttt{Created\allowbreak{}State} hoặc \texttt{Assigned\allowbreak{}State} sẽ chuyển sang trạng thái kết thúc Cancelled). \newline 4. Cập nhật trạng thái đơn hàng vào kho lưu trữ và phát sự kiện \enquote{Khách hủy đơn}. \newline 5. Các bộ lắng nghe phản ứng đồng bộ: \texttt{Tracking\allowbreak{}Logger} ghi nhận mốc \texttt{Tracking\allowbreak{}Event}; nếu đơn hàng trước đó đã được phân công (Assigned), \texttt{Shipper\allowbreak{}Load\allowbreak{}Listener} tự động giải phóng tải trọng, giảm số đơn đang giữ của shipper và đóng nhiệm vụ \texttt{Delivery\allowbreak{}Task} liên quan. \\
+\hline
+\textbf{Luồng thay thế / Ngoại lệ} & • \textbf{Sai mã đơn hoặc vi phạm quyền sở hữu:} Không tìm thấy mã đơn hoặc đơn thuộc về khách hàng khác: ném \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}. \newline • \textbf{Vi phạm trạng thái cho phép hủy:} Đơn hàng đã chuyển sang các trạng thái từ PickedUp trở đi (InTransit, OutForDelivery, Delivered...): lớp \texttt{Base\allowbreak{}Order\allowbreak{}State.\allowbreak{}Cancel} từ chối thao tác và ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} (vi phạm quy tắc BR5). \\
+\hline
+\textbf{Hậu điều kiện} & Đơn hàng chuyển sang trạng thái kết thúc Cancelled, bổ sung 01 bản ghi \texttt{Tracking\allowbreak{}Event}; năng lực vận chuyển của shipper được hoàn trả và nhiệm vụ giao hàng được đóng lại (nếu đơn đã từng được phân công). \\
+\hline
+\textbf{Hàm điều khiển} & \ttfamily OrderService.\allowbreak{}CancelOrder(string orderId, string? customerId = null) \\
+\hline
+\textbf{Quy tắc nghiệp vụ} & BR5 \\
+\hline
+\end{longtable}}
+
+\subsection{Use case A4: Theo dõi hành trình}
+
+Ca sử dụng cung cấp khả năng truy xuất toàn bộ lịch sử biến động trạng thái của một vận đơn theo trình tự thời gian thực tế.  Đặc tả chi tiết được trình bày trong Bảng~\ref{tab:uca4}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{3.0cm}|>{\RaggedRight\arraybackslash}p{11.1cm}|}
+\caption{Đặc tả chi tiết Use case A4 -- Theo dõi hành trình}\label{tab:uca4}\\
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endhead
+\textbf{Mã / Tên Use case} & A4 – Theo dõi hành trình \\
+\hline
+\textbf{Tác nhân} & Khách hàng (\texttt{Customer\allowbreak{}Console}) \\
+\hline
+\textbf{Tiền điều kiện} & Đơn hàng tồn tại trong hệ thống và thuộc về khách hàng yêu cầu tra cứu (khi truyền tham số \texttt{customer\allowbreak{}Id}). \\
+\hline
+\textbf{Luồng sự kiện chính} & 1. Khách hàng nhập mã đơn hàng cần tra cứu hành trình. \newline 2. Phương thức \texttt{Tracking\allowbreak{}Service.\allowbreak{}Get\allowbreak{}Timeline} kiểm tra sự tồn tại của đơn hàng và xác thực quyền sở hữu của khách hàng. \newline 3. Truy vấn danh sách sự kiện qua \texttt{\_tracking.\allowbreak{}Get\allowbreak{}By\allowbreak{}Order\allowbreak{}Id(order\allowbreak{}Id)}, dữ liệu được sắp xếp tăng dần theo mốc thời gian (At) và mã sự kiện (Id). \newline 4. Định dạng và hiển thị chi tiết từng dòng thời gian, tên trạng thái bằng tiếng Việt kèm ghi chú nghiệp vụ tương ứng lên màn hình console. \\
+\hline
+\textbf{Luồng thay thế / Ngoại lệ} & • \textbf{Không tìm thấy hoặc không có quyền truy cập:} Mã đơn hàng không tồn tại hoặc thuộc về tài khoản khách hàng khác: ném ngoại lệ \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}. \\
+\hline
+\textbf{Hậu điều kiện} & Thao tác chỉ đọc (Read-only), không làm thay đổi bất kỳ dữ liệu nào trong hệ thống. \\
+\hline
+\textbf{Hàm điều khiển} & \ttfamily TrackingService.\allowbreak{}GetTimeline(string orderId, string? customerId = null) \\
+\hline
+\textbf{Quy tắc nghiệp vụ} & Quyền riêng tư và bảo mật dữ liệu khách hàng \\
+\hline
+\end{longtable}}
+
+\subsection{Use case A5: Thanh toán, xuất hóa đơn và đối soát}
+
+Ca sử dụng bao quát toàn bộ vòng đời xử lý tài chính của đơn hàng, bao gồm thanh toán trả trước của khách hàng, tự động ghi nhận tiền thu hộ COD, phát hành hóa đơn điện tử bất biến và đối soát dòng tiền của điều phối viên.  Đặc tả chi tiết được trình bày trong Bảng~\ref{tab:uca5}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{3.0cm}|>{\RaggedRight\arraybackslash}p{11.1cm}|}
+\caption{Đặc tả chi tiết Use case A5 -- Thanh toán, xuất hóa đơn và đối soát}\label{tab:uca5}\\
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mục} & \textbf{Nội dung} \\
+\hline
+\endhead
+\textbf{Mã / Tên Use case} & A5 – Thanh toán trả trước, thu COD, xuất hóa đơn và đối soát \\
+\hline
+\textbf{Tác nhân} & Khách hàng (Pay, \texttt{View\allowbreak{}Invoice}), Điều phối viên (Settle), Hệ thống tự động qua \texttt{Billing\allowbreak{}Listener} (\texttt{Collect\allowbreak{}Cod}, \texttt{Issue\allowbreak{}Invoice}) \\
+\hline
+\textbf{Tiền điều kiện} & Đơn hàng tồn tại trong hệ thống (và thuộc quyền sở hữu của khách hàng nếu thao tác được gọi từ \texttt{Customer\allowbreak{}Console}). \\
+\hline
+\textbf{Luồng sự kiện chính} & • \textbf{Thanh toán trả trước (Pay):} Kiểm tra đơn thuộc loại Prepaid, chưa bị hủy (Cancelled) và chưa phát sinh giao dịch thanh toán; tạo bản ghi Payment với số tiền bằng Cước vận chuyển + VAT 10\%, chuyển trạng thái sang Collected và lưu trữ. \newline • \textbf{Thu tiền hộ COD (\texttt{Collect\allowbreak{}Cod}):} Bộ lắng nghe \texttt{Billing\allowbreak{}Listener} tự động kích hoạt khi đơn chuyển sang Delivered và có hình thức \texttt{Is\allowbreak{}Cod}; khởi tạo bản ghi Payment bằng giá trị \texttt{order.\allowbreak{}Cod\allowbreak{}Amount}, chuyển sang Collected và lưu trữ (đảm bảo tính lũy đẳng – idempotent, không thu trùng lặp). \newline • \textbf{Xuất hóa đơn (\texttt{Issue\allowbreak{}Invoice}):} Tự động thực thi khi đơn đạt trạng thái Delivered (giá trị tính thuế Subtotal=ShippingFee) hoặc trạng thái Returned (Subtotal=ReturnFee bằng 50\% cước gốc theo BR9); tính thuế VAT=10\% và khởi tạo thực thể hóa đơn Invoice bất biến (idempotent). \newline • \textbf{Đối soát dòng tiền (Settle):} Điều phối viên chọn khoản thanh toán đang ở trạng thái Collected, gọi \texttt{payment.\allowbreak{}Mark\allowbreak{}Settled(Now)} để xác nhận đã bàn giao tiền về quỹ và lưu cập nhật. \\
+\hline
+\textbf{Luồng thay thế / Ngoại lệ} & • \textbf{Lỗi định danh:} Không tìm thấy mã đơn hàng, đơn thuộc về khách hàng khác, hoặc không tìm thấy mã khoản thanh toán \texttt{payment\allowbreak{}Id}: ném \texttt{Entity\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception}. \newline • \textbf{Vi phạm điều kiện thanh toán trả trước:} Gọi Pay cho đơn COD, đơn đã hủy hoặc đơn đã thanh toán trước đó: ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}. \newline • \textbf{Vi phạm điều kiện thu COD:} Gọi \texttt{Collect\allowbreak{}Cod} cho đơn không phải COD hoặc đơn chưa giao thành công (Delivered): ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}. \newline • \textbf{Vi phạm điều kiện xuất hóa đơn:} Gọi \texttt{Issue\allowbreak{}Invoice} khi đơn chưa ở trạng thái kết thúc hợp lệ (Delivered hoặc Returned): ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}. \newline • \textbf{Vi phạm trạng thái đối soát:} Gọi Settle khi khoản thanh toán đang ở trạng thái Pending (chưa thu) hoặc đã ở trạng thái Settled: ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}. \\
+\hline
+\textbf{Hậu điều kiện} & Bản ghi giao dịch Payment chuyển đổi đúng vòng đời trạng thái (Pending $\rightarrow$ Collected $\rightarrow$ Settled) hoặc thực thể hóa đơn Invoice bất biến được lưu trữ chính xác. \\
+\hline
+\textbf{Hàm điều khiển} & \ttfamily BillingService.\allowbreak{}Pay, CollectCod, IssueInvoice, ViewInvoice, Settle, GetPendingSettlements \\
+\hline
+\textbf{Quy tắc nghiệp vụ} & BR3, BR9 \\
+\hline
+\end{longtable}}
+

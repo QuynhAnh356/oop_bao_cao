@@ -1,0 +1,52 @@
+\section{Mẫu State: Quản lý máy trạng thái vòng đời đơn hàng}
+
+\subsection{Vấn đề đặt ra và lý do lựa chọn}
+
+Vòng đời của một đơn hàng trong hệ thống trải qua 10 trạng thái nghiệp vụ với các ràng buộc chuyển đổi nghiêm ngặt (quy tắc BR5 và BR6). Nếu quản lý trạng thái bằng một thuộc tính liệt kê thông thường và đặt các câu lệnh rẽ nhánh \texttt{if/switch (order.\allowbreak{}Status)} bên trong từng phương thức của lớp Order (Assign, Cancel, PickUp, Complete, Fail...), mã nguồn của thực thể Order sẽ phình to, các quy tắc chuyển trạng thái bị phân mảnh và rất dễ bỏ sót trường hợp ngoại lệ tại các trạng thái kết thúc.
+
+Mẫu thiết kế hành vi \textbf{State} được sử dụng để tách mỗi trạng thái của đơn hàng thành một lớp độc lập. Tại mỗi lớp trạng thái, lập trình viên chỉ cần ghi đè (override) duy nhất những hành động chuyển tiếp hợp lệ; toàn bộ các hành động không hợp lệ còn lại sẽ được lớp cơ sở \texttt{Base\allowbreak{}Order\allowbreak{}State} mặc định từ chối bằng ngoại lệ \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}.
+
+\begin{center}
+  \textit{(Chèn Hình 4.3: Sơ đồ lớp mẫu State tại vị trí này)}
+\end{center}
+
+\subsection{Ma trận chuyển đổi của 10 lớp trạng thái}
+
+Toàn bộ các lớp trạng thái đều phi trạng thái nội tại (stateless) nên được khởi tạo một lần duy nhất và lưu trữ trong bộ nhớ đệm thông qua \texttt{Order\allowbreak{}State\allowbreak{}Factory} để tái sử dụng cho mọi đơn hàng. Chi tiết trách nhiệm của 10 lớp trạng thái được tổng hợp tại Bảng~\ref{tab:state}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{4.3cm}|>{\RaggedRight\arraybackslash}p{4.1cm}|>{\RaggedRight\arraybackslash}p{5.2cm}|}
+\caption{Vai trò và ma trận hành động hợp lệ của 10 lớp trạng thái đơn hàng}\label{tab:state}\\
+\hline
+\textbf{Lớp trạng thái} & \textbf{Hành động hợp lệ được ghi đè} & \textbf{Trạng thái đích chuyển tới} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Lớp trạng thái} & \textbf{Hành động hợp lệ được ghi đè} & \textbf{Trạng thái đích chuyển tới} \\
+\hline
+\endhead
+\texttt{Created\allowbreak{}State} & Assign, Cancel & Assigned, Cancelled \\
+\hline
+\texttt{Assigned\allowbreak{}State} & PickUp, Cancel & PickedUp, Cancelled \\
+\hline
+\texttt{Picked\allowbreak{}Up\allowbreak{}State} & \texttt{Start\allowbreak{}Transit} & InTransit \\
+\hline
+\texttt{In\allowbreak{}Transit\allowbreak{}State} & \texttt{Out\allowbreak{}For\allowbreak{}Delivery}, Complete, Fail & OutForDelivery, Delivered, FailedAttempt \\
+\hline
+\texttt{Out\allowbreak{}For\allowbreak{}Delivery\allowbreak{}State} & Complete, Fail & Delivered, FailedAttempt \\
+\hline
+\texttt{Failed\allowbreak{}Attempt\allowbreak{}State} & Redeliver, \texttt{Start\allowbreak{}Return} & OutForDelivery, Returning \\
+\hline
+\texttt{Returning\allowbreak{}State} & \texttt{Finish\allowbreak{}Return} & Returned \\
+\hline
+\texttt{Delivered\allowbreak{}State}, \texttt{Returned\allowbreak{}State}, \texttt{Cancelled\allowbreak{}State} & \textit{(Không có -- trạng thái kết thúc)} & Mọi hành động đều ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} \\
+\hline
+\end{longtable}}
+
+\subsection{Đánh giá ưu điểm và hạn chế}
+
+\begin{itemize}
+  \item \textbf{Ưu điểm:} Loại bỏ hoàn toàn các cấu trúc rẽ nhánh \texttt{if/switch} phức tạp khỏi thực thể Order. Thiết kế đảm bảo tính an toàn mặc định cao (fail-safe): nếu lập trình viên quên ghi đè một hành động ở lớp trạng thái con, hệ thống sẽ mặc định từ chối thay vì cho phép chuyển trạng thái trái phép. Việc dùng chung 10 thực thể trạng thái thông qua \texttt{Order\allowbreak{}State\allowbreak{}Factory} giúp tối ưu hóa đáng kể dung lượng bộ nhớ khi hệ thống xử lý hàng loạt đơn hàng.
+
+  \item \textbf{Hạn chế:} Làm gia tăng số lượng lớp nhỏ trong dự án (10 lớp trạng thái cụ thể) và tạo ra mối liên kết phụ thuộc hai chiều giữa thực thể Order và các lớp trong \texttt{Patterns.\allowbreak{}State} (Order ủy quyền gọi phương thức trên \texttt{IOrder\allowbreak{}State}, đồng thời \texttt{IOrder\allowbreak{}State} gọi ngược lại \texttt{order.\allowbreak{}Transition\allowbreak{}To(...)}).
+\end{itemize}

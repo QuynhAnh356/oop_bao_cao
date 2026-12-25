@@ -1,0 +1,23 @@
+% Tiếp nối Bảng 6.4 từ chuong6.3.2_kiemthuA.tex (ca 11–20)
+11 & B & \texttt{Parcel\allowbreak{}Tests.\allowbreak{}BR1\_\allowbreak{}Invalid\allowbreak{}Weight\_\allowbreak{}Throws} & Các mốc khối lượng 0, $-1$, 50.1, 100~kg & Ném \texttt{Validation\allowbreak{}Exception} cho cả 4 trường hợp vi phạm & Pass \\
+\hline
+12 & B & \texttt{B1\_\allowbreak{}Dispatch\allowbreak{}Tests.\allowbreak{}Assign\_\allowbreak{}Heavy\allowbreak{}Parcel\allowbreak{}To\allowbreak{}Motorbike\_\allowbreak{}Throws\_\allowbreak{}And\allowbreak{}Changes\allowbreak{}Nothing} & Kiện hàng 31~kg phân công cho S001 (xe máy tối đa 30~kg) & Ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception}, đơn giữ nguyên Created, tải S001 bằng 0 & Pass \\
+\hline
+13 & B & \texttt{B1\_\allowbreak{}Dispatch\allowbreak{}Tests.\allowbreak{}Assign\_\allowbreak{}16th\allowbreak{}Order\_\allowbreak{}Throws} & Shipper S002 đã nhận 15 đơn 1~kg, tiếp tục gán đơn thứ 16 & Ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} (vi phạm giới hạn 15 đơn theo BR7) & Pass \\
+\hline
+14 & B & \texttt{B1\_\allowbreak{}Dispatch\allowbreak{}Tests.\allowbreak{}Assign\_\allowbreak{}Off\allowbreak{}Duty\allowbreak{}Shipper\_\allowbreak{}Throws} & Phân công đơn hàng cho shipper S003 (trạng thái OffDuty) & Ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} & Pass \\
+\hline
+15 & B & \texttt{State\allowbreak{}Tests.\allowbreak{}BR6\_\allowbreak{}Cannot\allowbreak{}Skip\allowbreak{}States} & Gọi PickUp hoặc Complete khi đơn chưa qua bước trung gian & Ném \texttt{Business\allowbreak{}Rule\allowbreak{}Exception} (vi phạm quy tắc BR6) & Pass \\
+\hline
+16 & B & \texttt{B2\_B3\_B4\_\allowbreak{}Delivery\allowbreak{}Tests.\allowbreak{}Complete\_\allowbreak{}Success\_\allowbreak{}Commission\allowbreak{}70Percent\_\allowbreak{}Releases\allowbreak{}Load\_\allowbreak{}Closes\allowbreak{}Task} & Hoàn tất giao đơn có cước 20.000 đ & Đơn sang Delivered, hoa hồng 14.000 đ, đóng nhiệm vụ, tải S002 về 0 & Pass \\
+\hline
+17 & B & \texttt{B2\_B3\_B4\_\allowbreak{}Delivery\allowbreak{}Tests.\allowbreak{}Failure\_\allowbreak{}Without\allowbreak{}Reason\_\allowbreak{}Throws} & Báo cáo giao thất bại với lý do \texttt{Failure\allowbreak{}Reason.\allowbreak{}None} & Ném \texttt{Validation\allowbreak{}Exception} (vi phạm quy tắc BR8) & Pass \\
+\hline
+18 & B & \texttt{B2\_B3\_B4\_\allowbreak{}Delivery\allowbreak{}Tests.\allowbreak{}Three\allowbreak{}Failures\_\allowbreak{}Return\allowbreak{}Order\_\allowbreak{}With\allowbreak{}Half\allowbreak{}Fee\allowbreak{}Invoice\_\allowbreak{}And\allowbreak{}Fourth\allowbreak{}Report\allowbreak{}Rejected} & Đơn COD 300.000 đ, báo thất bại 3 lần liên tiếp rồi gọi lần 4 & Tự động chuyển Returning $\rightarrow$ Returned, xuất hóa đơn hoàn 50\%, không thu COD, từ chối lần 4 & Pass \\
+\hline
+19 & B & \texttt{B5\_\allowbreak{}Report\allowbreak{}Tests.\allowbreak{}Summary\_\allowbreak{}Counts\allowbreak{}By\allowbreak{}Status\_\allowbreak{}Total\allowbreak{}Fee\_\allowbreak{}Success\allowbreak{}Rate} & Tập dữ liệu gồm 1 Delivered, 1 Returned, 1 Cancelled, 1 Created (15.000 đ/đơn) & \texttt{Total\allowbreak{}Orders} = 4, \texttt{Total\allowbreak{}Fee} = 45.000 đ, \texttt{Success\allowbreak{}Rate} = 0,5 & Pass \\
+\hline
+20 & B & \texttt{Csv\allowbreak{}Tests.\allowbreak{}Full\allowbreak{}Flow\_\allowbreak{}Persists\allowbreak{}And\allowbreak{}Reloads\_\allowbreak{}All\allowbreak{}Entities} & Chạy trọn luồng nghiệp vụ ghi xuống CSV, sau đó khởi tạo phiên mới & Toàn bộ thực thể khôi phục nguyên vẹn; \texttt{Next\allowbreak{}Id()} cấp tiếp mã ORD0002 & Pass \\
+\hline
+\end{longtable}}
+}

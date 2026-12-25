@@ -1,0 +1,60 @@
+\section{Mẫu Decorator: Áp dụng linh hoạt phụ phí và chiết khấu}
+
+\subsection{Vấn đề đặt ra và lý do lựa chọn}
+
+Ngoài cước vận chuyển cơ sở, chi phí cuối cùng của một vận đơn còn chịu tác động của các yếu tố tùy chọn phát sinh độc lập theo từng đơn hàng: phụ phí thu hộ tiền mặt (COD -- quy tắc BR3), phụ phí bảo hiểm hàng hóa giá trị cao (quy tắc BR4) và chính sách giảm giá cho khách hàng thân thiết (VIP -- quy tắc BR11). Nếu giải quyết bài toán này bằng cơ chế kế thừa tĩnh, hệ thống sẽ đối mặt với hiện tượng \textbf{bùng nổ tổ hợp lớp} (ví dụ: \texttt{Standard\allowbreak{}Cod\allowbreak{}Fee}, \texttt{Standard\allowbreak{}Cod\allowbreak{}Insurance\allowbreak{}Fee}, \texttt{Express\allowbreak{}Cod\allowbreak{}Insurance\allowbreak{}Vip\allowbreak{}Fee}...), gây mất kiểm soát cấu trúc phân cấp lớp.
+
+Mẫu thiết kế cấu trúc \textbf{Decorator} được áp dụng để cho phép gắn thêm (bọc động) các trách nhiệm tính phụ phí hoặc chiết khấu vào đối tượng \texttt{IFee\allowbreak{}Calculator} tại thời điểm chạy (runtime) dựa trên trạng thái thực tế của từng đơn hàng.
+
+\begin{center}
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/decorator.drawio.png}
+    \caption{Sơ đồ lớp mẫu Decorator}
+    \label{fig:decorator.drawio.png}
+    \end{figure}
+\end{center}
+
+\subsection{Vai trò các thành phần và luồng thực thi thực tế}
+
+Các lớp tham gia vào mẫu Decorator được tổ chức theo cấu trúc lồng nhau tại Bảng~\ref{tab:decorator}.
+
+{\small\setstretch{1.15}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{2.5cm}|>{\RaggedRight\arraybackslash}p{3.9cm}|>{\RaggedRight\arraybackslash}p{7.2cm}|}
+\caption{Phân tích vai trò các lớp trong mẫu thiết kế Decorator}\label{tab:decorator}\\
+\hline
+\textbf{Vai trò GoF} & \textbf{Lớp / Interface trong code} & \textbf{Công thức biến đổi chi phí} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Vai trò GoF} & \textbf{Lớp / Interface trong code} & \textbf{Công thức biến đổi chi phí} \\
+\hline
+\endhead
+\textbf{Component} & \texttt{IFee\allowbreak{}Calculator} & Giao diện gốc dùng chung với mẫu Strategy, đảm bảo tính đồng nhất khi bọc lớp. \\
+\hline
+\textbf{Base Decorator} & \texttt{Fee\allowbreak{}Decorator} & Lớp trừu tượng thực thi \texttt{IFee\allowbreak{}Calculator} và nắm giữ tham chiếu \texttt{protected IFee\allowbreak{}Calculator Inner}. \\
+\hline
+\textbf{Concrete Decorator} & \texttt{Cod\allowbreak{}Surcharge} & $\text{Inner.Calculate(order)} + \max(\text{CodAmount} \times 1\%, 5.000~\text{đ})$ (quy tắc BR3). \\
+\hline
+\textbf{Concrete Decorator} & \texttt{Insurance\allowbreak{}Surcharge} & $\text{Inner.Calculate(order)} + \text{DeclaredValue} \times 0,5\%$ khi giá trị khai báo $> 5.000.000$ đ (quy tắc BR4). \\
+\hline
+\textbf{Concrete Decorator} & \texttt{Vip\allowbreak{}Discount} & $\text{Inner.Calculate(order)} \times (1 - 10\%)$ áp dụng ở lớp ngoài cùng cho khách hàng VIP (quy tắc BR11). \\
+\hline
+\end{longtable}}
+
+\textbf{Minh họa luồng chạy thực tế:} Xét đơn hàng của khách hàng hạng VIP (C002), kiện hàng nặng 3~kg, vận chuyển liên tỉnh bằng gói tiêu chuẩn (Standard), giá trị khai báo 6.000.000 đ và tiền thu hộ COD 1.000.000 đ. Chuỗi đối tượng được lắp ghép theo thứ tự từ trong ra ngoài là: \texttt{Vip\allowbreak{}Discount(\allowbreak{}Insurance\allowbreak{}Surcharge(\allowbreak{}Cod\allowbreak{}Surcharge(\allowbreak{}Standard\allowbreak{}Fee)))}. Quá trình tính toán diễn ra tuần tự qua từng lớp:
+
+\begin{enumerate}
+  \item Cước cơ sở \texttt{Standard\allowbreak{}Fee} liên tỉnh 3~kg: $(15.000 + 5.000) \times 1,5 = 30.000$ đ.
+  \item Cộng phụ phí \texttt{Cod\allowbreak{}Surcharge} (1\% của 1.000.000 đ): $30.000 + 10.000 = 40.000$ đ.
+  \item Cộng phí bảo hiểm \texttt{Insurance\allowbreak{}Surcharge} (0,5\% của 6.000.000 đ): $40.000 + 30.000 = 70.000$ đ.
+  \item Áp dụng chiết khấu \texttt{Vip\allowbreak{}Discount} (10\% trên tổng cước đã gồm phụ phí): $70.000 \times 0,9 = 63.000$ đ.
+\end{enumerate}
+
+\subsection{Đánh giá ưu điểm và hạn chế}
+
+\begin{itemize}
+  \item \textbf{Ưu điểm:} Cho phép kết hợp linh hoạt không giới hạn số lượng tổ hợp phụ phí/ưu đãi mà không cần tạo thêm các lớp con tổ hợp. Khi cần bổ sung một loại phụ phí mới (ví dụ: phụ phí hàng cồng kềnh hoặc vùng sâu vùng xa), lập trình viên chỉ cần tạo mới một lớp kế thừa \texttt{Fee\allowbreak{}Decorator} mà không phải sửa đổi các lớp hiện có, tuân thủ triệt để nguyên lý Đóng-Mở (OCP).
+
+  \item \textbf{Hạn chế:} Kết quả tính toán phụ thuộc chặt chẽ vào \textbf{thứ tự bọc} các lớp trang trí. Nếu vô tình bọc \texttt{Vip\allowbreak{}Discount} vào bên trong trước \texttt{Cod\allowbreak{}Surcharge} hoặc \texttt{Insurance\allowbreak{}Surcharge}, mức giảm giá 10\% sẽ chỉ tính trên cước cơ bản thay vì toàn bộ tổng cước, dẫn đến sai lệch quy tắc BR11. Ngoài ra, việc truy vết giá trị qua nhiều lớp bọc lồng nhau khi gỡ lỗi (debug) phức tạp hơn so với một hàm tính toán tuần tự.
+\end{itemize}

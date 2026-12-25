@@ -1,0 +1,18 @@
+\section{Sơ đồ Use case tổng quát}
+
+Mô hình ca sử dụng (Use Case Model) khái quát hóa toàn bộ chức năng nghiệp vụ của hệ thống \texttt{Delivery\allowbreak{}Management} dưới góc nhìn của ba tác nhân đã xác định. Hệ thống bao gồm tổng cộng 10 ca sử dụng chính, được phân chia thành hai phân hệ chức năng cốt lõi:
+
+\begin{itemize}
+  \item \textbf{Nhóm chức năng dành cho Khách hàng (Nhóm A):} Gồm 5 ca sử dụng từ \textbf{A1} đến \textbf{A5}, phục vụ nhu cầu gửi hàng và quản lý tài chính cá nhân, bao gồm: \textit{A1. Tạo đơn hàng}, \textit{A2. Tính phí \& báo giá}, \textit{A3. Hủy đơn hàng}, \textit{A4. Theo dõi hành trình}, và \textit{A5a. Thanh toán trả trước / xem hóa đơn}. Trong đó, ca sử dụng \textbf{A1} có quan hệ phụ thuộc bắt buộc ($\ll$include$\gg$) với ca sử dụng \textbf{A2}, nghĩa là mọi thao tác tạo đơn hàng mới đều phải gọi luồng tính cước tự động để xác định chi phí vận chuyển trước khi lưu trữ.
+  \item \textbf{Nhóm chức năng dành cho Điều phối viên và Nhân viên giao hàng (Nhóm B):} Gồm 5 ca sử dụng từ \textbf{B1} đến \textbf{B5} cùng các thao tác nghiệp vụ liên đới, bao gồm: \textit{B1. Phân công đơn cho shipper}, \textit{B2. Lấy hàng} (kèm bước trung chuyển và đi giao), \textit{B3. Giao thành công}, \textit{B4. Báo giao thất bại / giao lại / hoàn hàng}, và \textit{B5. Xem thống kê \& thu nhập shipper}. Ngoài ra, Điều phối viên còn thực hiện thao tác \textit{A5b. Đối soát tiền COD} nhằm khép kín quy trình tài chính.
+  \item \textbf{Cơ chế kích hoạt tự động hướng sự kiện:} Khi nhân viên giao hàng hoàn tất ca sử dụng \textbf{B3 (Giao thành công)} hoặc khi đơn hàng chạm ngưỡng 3 lần thất bại tại \textbf{B4 (Báo giao thất bại)}, hệ thống tự động kích hoạt luồng nghiệp vụ \textit{A5c. Tự động thu COD \& xuất hóa đơn} thông qua mẫu thiết kế \textit{Observer} mà không cần sự can thiệp thủ công của người dùng.\ 
+\end{itemize}
+
+Sơ đồ Use case tổng quát được trình bày trong Hình ~\ref{fig:usecase}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/usecasetongquat.drawio.png}
+    \caption{Sơ đồ Use Case tổng quát của hệ thống}
+    \label{fig:usecase-tong-quat}
+\end{figure}

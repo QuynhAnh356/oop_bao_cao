@@ -1,0 +1,51 @@
+\chapter{Kết luận}
+
+Chương này tổng kết toàn diện các kết quả đạt được của bài tập lớn \textbf{\enquote{Xây dựng Hệ thống Quản lý Giao hàng (DeliveryManagement)}} cả về phương diện giải quyết bài toán nghiệp vụ lẫn kỹ thuật thiết kế hướng đối tượng, đồng thời đưa ra những hạn chế còn tồn tại trong phiên bản hiện tại và đề xuất các định hướng nâng cấp, mở rộng trong tương lai.
+
+\section{Kết quả đạt được}
+
+Sau quá trình phân tích, thiết kế, cài đặt và kiểm thử trên nền tảng C\# / .NET 8, đồ án đã hoàn thành toàn bộ các mục tiêu đề ra ban đầu và vượt mức các yêu cầu tối thiểu đối với nhóm 02 thành viên:
+
+\begin{itemize}
+  \item \textbf{Hoàn thiện đầy đủ chức năng và quy tắc nghiệp vụ:} Hệ thống hiện thực hóa trọn vẹn 10/10 ca sử dụng cốt lõi chia đều cho hai phân hệ khách hàng (A1--A5) và điều phối/giao nhận (B1--B5), đồng thời thực thi nghiêm ngặt 12/12 quy tắc nghiệp vụ (BR1--BR12) thông qua mô hình miền gồm 16 lớp thực thể và đối tượng giá trị tường minh.
+
+  \item \textbf{Áp dụng thực chất tư duy và mẫu thiết kế hướng đối tượng:} Đồ án đã vận dụng hài hòa bốn nguyên lý nền tảng của lập trình hướng đối tượng (Đóng gói, Trừu tượng hóa, Kế thừa, Đa hình) cùng năm nguyên lý thiết kế SOLID. Bốn mẫu thiết kế kinh điển thuộc nhóm GoF (Strategy, Decorator, State, Observer) kết hợp cùng mẫu kiến trúc Repository được tổ chức theo kiến trúc phân tầng rõ ràng (UI $\rightarrow$ Services $\rightarrow$ Repositories $\rightarrow$ Models), giúp tách biệt hoàn toàn logic nghiệp vụ khỏi giao diện và cơ chế lưu trữ vật lý.
+
+  \item \textbf{Xây dựng bộ kiểm thử tự động có độ bao phủ cao:} Dự án kiểm thử \texttt{Delivery\allowbreak{}Management.\allowbreak{}Tests} sử dụng thư viện xUnit đạt tỷ lệ thành công tuyệt đối \textbf{120/120 ca kiểm thử} (tương ứng 98 phương thức test) trong thời gian thực thi chỉ 145~ms, bao phủ toàn diện từ tính bất biến của thực thể, máy trạng thái 10 lớp, công thức tính cước, phản ứng sự kiện bất đồng bộ, lưu trữ tệp CSV đến luồng tương tác giao diện console.
+
+  \item \textbf{Tách biệt cấu hình động và đảm bảo an toàn dữ liệu lưu trữ:} Toàn bộ 20 ngưỡng định lượng và tham số nghiệp vụ được tách rời sang tệp cấu hình \texttt{appsettings.\allowbreak{}json} để dễ dàng thay đổi mà không cần biên dịch lại mã nguồn; cơ chế lưu trữ tệp CSV được cài đặt tuân thủ chuẩn thoát ký tự RFC 4180 và sử dụng kỹ thuật ghi qua tệp tạm (\texttt{.tmp}) trước khi đổi tên nhằm bảo vệ tính toàn vẹn dữ liệu khi phát sinh lỗi nhập/xuất đột ngột.
+\end{itemize}
+
+\section{Hạn chế tồn tại}
+
+Bên cạnh những kết quả đạt được, trên tinh thần đánh giá khách quan mã nguồn thực tế, hệ thống hiện tại vẫn còn một số hạn chế về mặt hạ tầng kỹ thuật và nghiệp vụ mở rộng:
+
+\begin{itemize}
+  \item \textbf{Cơ chế xác thực và phân quyền còn đơn giản:} Người dùng thuộc nhóm khách hàng và nhân viên giao hàng hiện chỉ đăng nhập thông qua mã định danh duy nhất mà chưa có cơ chế xác thực mật khẩu hoặc mã băm bảo mật; đồng thời phân hệ điều phối viên được truy cập trực tiếp từ trình đơn chính của ứng dụng mà chưa yêu cầu bước đăng nhập bằng mã nhân viên như lớp mô hình Dispatcher đã thiết kế.
+
+  \item \textbf{Hạn chế đặc thù của cơ chế lưu trữ tệp CSV:} Việc lưu trữ dữ liệu trên 7 tệp văn bản CSV độc lập chưa hỗ trợ cơ chế giao dịch nguyên tử (ACID transaction) xuyên suốt nhiều tệp (ví dụ: khi cần lưu đồng thời bản ghi của Order, \texttt{Delivery\allowbreak{}Task}, Shipper và \texttt{Tracking\allowbreak{}Event}), hiệu năng truy vấn sẽ suy giảm khi khối lượng dữ liệu lớn và dễ xảy ra xung đột ghi nếu nhiều tiến trình cùng truy cập đồng thời.
+
+  \item \textbf{Trải nghiệm người dùng trên giao diện dòng lệnh (Console):} Giao diện console đáp ứng tốt mục tiêu kiểm chứng kiến trúc hướng đối tượng và kiểm thử tự động nhưng còn hạn chế về tính trực quan, khả năng tra cứu đa điều kiện và trải nghiệm tương tác so với các ứng dụng Web hoặc Desktop hiện đại.
+
+  \item \textbf{Chưa hỗ trợ nghiệp vụ hoàn tiền tự động khi hủy đơn trả trước:} Phương thức \texttt{Order\allowbreak{}Service.\allowbreak{}Cancel\allowbreak{}Order} hiện mới thực hiện chuyển trạng thái đơn hàng sang Cancelled và giải phóng tải trọng shipper, nhưng chưa tự động kích hoạt quy trình hoàn tiền (Refund) hoặc đảo trạng thái giao dịch đối với các đơn thanh toán trả trước (Prepaid) đã hoàn tất thu tiền (Collected) trước đó.
+
+  \item \textbf{Thiếu cơ chế cô lập ngoại lệ giữa các bộ lắng nghe sự kiện:} Trong mẫu thiết kế Observer, phương thức \texttt{Order\allowbreak{}Status\allowbreak{}Publisher.\allowbreak{}Publish} thực hiện vòng lặp thông báo đồng bộ qua danh sách các \texttt{IOrder\allowbreak{}Observer} mà chưa bao bọc khối \texttt{try/catch} riêng cho từng listener; do đó, nếu một bộ lắng nghe đứng trước phát sinh ngoại lệ, các bộ lắng nghe đăng ký phía sau sẽ bị ngắt quãng và trạng thái hệ thống có nguy cơ mất đồng bộ.
+
+  \item \textbf{Còn tồn tại phụ thuộc chéo nhỏ ở mức không gian tên:} Do gom toàn bộ bốn mẫu GoF vào thư mục \texttt{Patterns/}, mã nguồn còn hai liên kết phụ thuộc hai chiều giữa \texttt{Models.\allowbreak{}Order} với \texttt{Patterns.\allowbreak{}State} và giữa \texttt{Patterns.\allowbreak{}Observer.\allowbreak{}Billing\allowbreak{}Listener} với \texttt{Services.\allowbreak{}Billing\allowbreak{}Service}.
+\end{itemize}
+
+\section{Hướng phát triển trong tương lai}
+
+Để khắc phục các hạn chế nêu trên và nâng cấp hệ thống tiệm cận với các sản phẩm phần mềm thương mại thực tế, đồ án có thể được mở rộng theo năm định hướng chính sau:
+
+\begin{itemize}
+  \item \textbf{Nâng cấp tầng lưu trữ sang Hệ quản trị Cơ sở dữ liệu quan hệ:} Tận dụng ưu thế của mẫu thiết kế Repository và nguyên lý đảo ngược phụ thuộc (DIP), có thể triển khai thêm bộ cài đặt mới cho các giao diện \texttt{IRepository*} sử dụng SQLite hoặc PostgreSQL kết hợp Entity Framework Core để hỗ trợ giao dịch ACID toàn vẹn và tối ưu tốc độ truy vấn mà không cần chỉnh sửa mã nguồn tầng nghiệp vụ.
+
+  \item \textbf{Hoàn thiện cơ chế xác thực và phân quyền người dùng:} Bổ sung tính năng đăng nhập bằng mật khẩu (áp dụng thuật toán băm an toàn) cho cả ba vai trò Khách hàng, Shipper và Điều phối viên, đồng bộ hóa hoàn toàn thực thể Dispatcher vào luồng vận hành thực tế.
+
+  \item \textbf{Mở rộng quy trình hoàn tiền và xử lý ngoại lệ tài chính:} Bổ sung trạng thái giao dịch Refunded và luồng hoàn tiền tự động trong \texttt{Billing\allowbreak{}Service} khi khách hàng hủy hợp lệ các đơn hàng trả trước đã thanh toán.
+
+  \item \textbf{Cải tiến cơ chế phát sự kiện (Event Bus):} Nâng cấp \texttt{Order\allowbreak{}Status\allowbreak{}Publisher} theo hướng cô lập ngoại lệ độc lập cho từng bộ lắng nghe, kết hợp ghi nhật ký lỗi (logging) hoặc cơ chế hàng đợi sự kiện bất đồng bộ nhằm đảm bảo tính ổn định cao cho hệ thống.
+
+  \item \textbf{Phát triển giao diện người dùng hiện đại (Web / Mobile App):} Xây dựng hệ thống Web API bằng ASP.NET Core kết hợp giao diện Web (React/Blazor) hoặc ứng dụng di động cho nhân viên giao hàng, tái sử dụng nguyên vẹn tầng Services, Patterns và Models đã được kiểm chứng của đồ án.
+\end{itemize}

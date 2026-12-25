@@ -1,0 +1,36 @@
+\chapter{Áp dụng nguyên lý hướng đối tượng}
+
+Chương này phân tích cách thức hiện thực hóa bốn nguyên lý nền tảng của lập trình hướng đối tượng (Đóng gói, Trừu tượng hóa, Kế thừa, Đa hình), năm nguyên lý thiết kế SOLID cùng các quy ước chuẩn hóa mã nguồn trong hệ thống \texttt{Delivery\allowbreak{}Management}. Toàn bộ các phân tích đều gắn liền với dẫn chứng mã nguồn thực tế tại tầng mô hình miền (\texttt{Models/}), tầng mẫu thiết kế (\texttt{Patterns/}) và tầng lưu trữ (\texttt{Repositories/}).
+
+\section{Đóng gói và kiểm tra tính toàn vẹn dữ liệu}
+
+Nguyên lý đóng gói (\textit{Encapsulation}) được áp dụng triệt để nhằm che giấu trạng thái nội tại của đối tượng khỏi sự truy cập hoặc sửa đổi tùy tiện từ bên ngoài, đồng thời buộc mọi thay đổi dữ liệu phải đi qua các phương thức nghiệp vụ có kiểm soát:
+
+\begin{itemize}
+  \item \textbf{Kiểm soát quyền ghi thông qua mức truy cập \texttt{private set}:} Các thuộc tính phản ánh trạng thái vận hành và tài chính quan trọng đều được giới hạn phạm vi ghi nội bộ bên trong lớp chứa. Cụ thể, thuộc tính \texttt{Order.\allowbreak{}Shipping\allowbreak{}Fee} chỉ được phép gán giá trị thông qua phương thức \texttt{Order.\allowbreak{}Set\allowbreak{}Shipping\allowbreak{}Fee} khi đơn hàng còn ở trạng thái khởi tạo (Created); hai chỉ số tải của nhân viên giao hàng là \texttt{Shipper.\allowbreak{}Active\allowbreak{}Count} và \texttt{Shipper.\allowbreak{}Current\allowbreak{}Load\allowbreak{}Kg} chỉ có thể biến đổi thông qua cặp phương thức \texttt{Take\allowbreak{}Load} và \texttt{Release\allowbreak{}Load}; trạng thái giao dịch \texttt{Payment.\allowbreak{}Status} chỉ được chuyển đổi tuần tự theo đúng quy trình Pending $\rightarrow$ Collected $\rightarrow$ Settled thông qua \texttt{Mark\allowbreak{}Collected} và \texttt{Mark\allowbreak{}Settled}.
+
+  \item \textbf{Bảo vệ tính bất biến ngay tại hàm khởi tạo (Constructor Validation):} Toàn bộ các quy tắc kiểm tra dữ liệu đầu vào cốt lõi được đặt trực tiếp bên trong constructor của thực thể và đối tượng giá trị để đảm bảo không một thực thể không hợp lệ nào có thể được khởi tạo trong bộ nhớ. Ví dụ: constructor của Parcel chặn khối lượng nằm ngoài khoảng $(0, 50]$ kg và giá trị khai báo âm (quy tắc BR1); constructor của Address từ chối mọi trường địa chỉ rỗng (quy tắc BR12); constructor của \texttt{Delivery\allowbreak{}Attempt} ngăn chặn việc ghi nhận lần giao thất bại mà thiếu lý do (\texttt{Failure\allowbreak{}Reason.\allowbreak{}None} -- quy tắc BR8); và constructor của Order kiểm tra chặt chẽ sự tương thích giữa phương thức thanh toán (Prepaid/Cod) với số tiền thu hộ \texttt{Cod\allowbreak{}Amount}.
+
+  \item \textbf{Bảo vệ tập hợp dữ liệu nội bộ khỏi thao tác sửa đổi trực tiếp:} Bên trong lớp \texttt{Delivery\allowbreak{}Task}, danh sách các lần giao hàng được khai báo dưới dạng trường riêng tư \texttt{private readonly List<Delivery\allowbreak{}Attempt> \_attempts} và chỉ cung cấp ra bên ngoài thông qua thuộc tính chỉ đọc \texttt{IRead\allowbreak{}Only\allowbreak{}List<Delivery\allowbreak{}Attempt> Attempts}. Thiết kế này ngăn chặn các lớp bên ngoài gọi trực tiếp phương thức \texttt{.Add()} làm vượt quá giới hạn tối đa 3 lần giao hàng theo quy tắc BR8.
+
+  \item \textbf{Kiểm soát tầm nhìn nội bộ (\texttt{internal}) phục vụ khôi phục dữ liệu và kiểm thử:} Các phương thức khôi phục trạng thái đối tượng từ tệp lưu trữ như \texttt{Restore(...)} trên các lớp Order, Shipper, \texttt{Delivery\allowbreak{}Task}, Payment cùng phương thức chuyển trạng thái nội bộ \texttt{Order.\allowbreak{}Transition\allowbreak{}To} đều được gán mức truy cập \texttt{internal} (kèm thuộc tính \texttt{[assembly: Internals\allowbreak{}Visible\allowbreak{}To(\enquote{Delivery\allowbreak{}Management.\allowbreak{}Tests})]}). Cách tiếp cận này giúp tầng lưu trữ (\texttt{Csv\allowbreak{}Repository}) và dự án kiểm thử tái tạo chính xác trạng thái đối tượng đã lưu mà không mở lỗ hổng cho tầng dịch vụ hoặc giao diện bỏ qua các quy tắc chuyển trạng thái nghiệp vụ.
+\end{itemize}
+
+Đoạn mã nguồn trích từ lớp Payment dưới đây minh họa cơ chế tự bảo vệ vòng đời trạng thái giao dịch tại tầng thực thể:
+
+{\setstretch{1.0}\fontsize{9pt}{11pt}\selectfont
+\begin{verbatim}
+// Payment.cs – tự bảo vệ vòng đời chuyển trạng thái thanh toán
+public void MarkSettled(DateTime at)
+{
+    if (Status != PaymentStatus.Collected)
+        throw new BusinessRuleException(
+            Status == PaymentStatus.Settled
+                ? $"Khoản tiền {Id} đã được đối soát."
+                : $"Khoản tiền {Id} chưa thu nên chưa thể đối soát.");
+
+    Status = PaymentStatus.Settled;
+    SettledAt = at;
+}
+\end{verbatim}
+}
